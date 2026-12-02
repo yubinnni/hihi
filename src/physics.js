@@ -217,9 +217,17 @@ const Physics = (() => {
     }
   }
 
+  function* findDelivery(stage, removed, integration) {
+    for (const input of search(stage, removed, integration)) {
+      if (input.success) return input;
+      yield;
+    }
+    return null;
+  }
+
   return {
     dt, g, mass, drag, radius, maxSpeed, shotLimit, start, methods, settings, input, launch,
-    inWindZone, windAt, integrate, sweep, step, simulate, search,
+    inWindZone, windAt, integrate, sweep, step, simulate, findDelivery,
   };
 })();
 if (typeof module !== 'undefined') module.exports = Physics;

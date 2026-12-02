@@ -8,6 +8,8 @@
   const R = FlightRecord;
   const D = Painter;
   const starKey = 'baramsae-post-stars-v1';
+  const challengeKey = 'baramsae-wind-best-';
+  const bestChallenges = new Map();
   const aimStep = 0.25;
   const minLaunchSpeed = 1;
   const pickRadius = 35;
@@ -88,7 +90,11 @@
     }
     document.querySelectorAll('nav button').forEach(button =>
       button.classList.toggle('active', button.dataset.nav === (place === 'game' ? 'map' : place)));
-    if (place === 'map' || place === 'home') routes();
+    if (place === 'map' || place === 'home') {
+      routes();
+      setChallengeBusy(false);
+      $('challengeStatus').hidden = true;
+    }
     window.scrollTo(0, 0);
   }
 
@@ -99,6 +105,36 @@
     else if (wx === 0) $('wind').textContent = '⚑ 무풍 0 m/s';
     else $('wind').textContent = (wx < 0 ? '← 맞바람 ' : '→ 뒷바람 ') + Math.abs(wx) + ' m/s';
     $('attempts').textContent = demo ? '컴퓨터 시범' : '남은 편지 ' + (P.shotLimit - shots) + ' / ' + P.shotLimit;
+    const line = $('challengePlaying');
+    line.hidden = !state.challenge;
+    if (!state.challenge) return;
+    const stars = state.phase === 'delivered' && !demo ? P.shotLimit + 1 - shots : 0;
+    const best = challengeStars(state.challenge.code);
+    line.textContent = state.challenge.code + ' · ' + shots + ' / ' + P.shotLimit +
+      '회 사용 · 별 ' + stars + ' · 최고 ' + (best ? '★'.repeat(best) + ' (' + (P.shotLimit + 1 - best) + '회)' : '기록 없음');
+  }
+
+  function challengeStars(code) {
+    if (!bestChallenges.has(code)) {
+      let stored = 0;
+      try { stored = Number(localStorage.getItem(challengeKey + code)); } catch {}
+      bestChallenges.set(code, Math.min(3, Math.max(0, Math.floor(stored || 0))));
+    }
+    return bestChallenges.get(code);
+  }
+
+  function storeWin() {
+    const stars = P.shotLimit + 1 - state.shots;
+    if (state.challenge) {
+      const code = state.challenge.code;
+      const score = Math.max(stars, challengeStars(code));
+      bestChallenges.set(code, score);
+      try { localStorage.setItem(challengeKey + code, String(score)); } catch {}
+    } else {
+      const i = state.stage.id - 1;
+      best[i] = Math.max(best[i], stars);
+      try { localStorage.setItem(starKey, JSON.stringify(best)); } catch {}
+    }
   }
 
   function refresh() {
@@ -118,9 +154,9 @@
       aim: null, demo: false, bits: [], shake: 0, endAt: 0, trail: $('trail').checked,
     };
     $('result').hidden = true;
-    $('stageNum').textContent = 'DELIVERY ROUTE  /  0' + stage.id;
+    $('stageNum').textContent = challenge ? 'WIND CHALLENGE' : 'DELIVERY ROUTE  /  0' + stage.id;
     $('stageTitle').textContent = stage.name;
-    status(stage.hint);
+    status(challenge ? '바람 도전 · ' + P.methods[state.integration.method] : stage.hint);
     refresh();
     canvas.focus({ preventScroll: true });
   }
@@ -154,7 +190,7 @@
     $('resultText').textContent = demo ? R.resultLabel(state.finishedShot)
       : win ? shots + '번째 발사로 ' + stage.place + '에 배달했어요.'
       : R.resultLabel(state.finishedShot) + ' · 편지 ' + shots + '통 사용';
-    $('advance').textContent = demo ? '내 배달로 복귀' : win && stage.id < Stages.length ? '다음 배달' : '배달 지도';
+    $('advance').textContent = demo ? '내 배달로 복귀' : win && !state.challenge && stage.id < Stages.length ? '다음 배달' : '배달 지도';
     $('result').hidden = false;
   }
 
@@ -165,11 +201,7 @@
     if (shot.outcome.reason === 'success') {
       state.phase = 'delivered';
       state.finishedShot = shot;
-      if (!state.demo) {
-        const i = state.stage.id - 1;
-        best[i] = Math.max(best[i], P.shotLimit + 1 - state.shots);
-        try { localStorage.setItem(starKey, JSON.stringify(best)); } catch {}
-      }
+      if (!state.demo) storeWin();
       Sound.play('success');
       status('우체통이 열렸어요. 편지가 도착했습니다!');
     } else if (state.shots >= P.shotLimit || state.demo) {
@@ -291,37 +323,76 @@
     canvas.focus({ preventScroll: true });
   }
 
+  // 시범과 도전은 시간 제한으로 나누어 탐색한다. 묶음 경계는 후보 순서에 영향을 주지 않는다.
+  function runBatches(iterator, pending, progress, finish) {
+    let count = 0;
+    function batch() {
+      if (pending !== generation) return;
+      const deadline = performance.now() + burstTime;
+      do {
+        const next = iterator.next();
+        if (next.done) { finish(next.value); return; }
+        count++;
+      } while (performance.now() < deadline);
+      progress(count);
+      setTimeout(batch, 0);
+    }
+    setTimeout(batch, 0);
+  }
+
   $('demo').onclick = () => {
     if (state.phase !== 'ready') return;
     clearAim();
     savedPlayer = state;
     state = { ...savedPlayer, demo: true, phase: 'search', removed: [...savedPlayer.removed], bits: [], aim: null };
     const pending = ++generation;
-    const search = P.search(state.stage, state.removed, state.integration);
+    const search = P.findDelivery(state.stage, state.removed, state.integration);
     refresh();
     status('현재 장애물과 적분법으로 경로를 찾고 있어요.');
-    let count = 0;
-    function batch() {
-      if (pending !== generation || section !== 'game') return;
-      const deadline = performance.now() + burstTime;
-      do {
-        const next = search.next();
-        if (next.done) { restorePlayer('이 탐색 범위에서 성공 입력을 찾지 못했어요.'); return; }
-        count++;
-        if (!next.value.success) continue;
-        state.phase = 'ready';
-        launch(next.value);
-        return;
-      } while (performance.now() < deadline);
-      status('성공 경로 탐색 중 · ' + count + '개 입력 확인');
-      setTimeout(batch, 0);
+    runBatches(search, pending, count => status('성공 경로 탐색 중 · ' + count + '개 입력 확인'), input => {
+      if (!input) { restorePlayer('이 탐색 범위에서 성공 입력을 찾지 못했어요.'); return; }
+      state.phase = 'ready';
+      launch(input);
+    });
+  };
+
+  function setChallengeBusy(busy) {
+    for (const id of ['challengeNew', 'challengePlay', 'challengeCode', 'challengeMethod']) $(id).disabled = busy;
+  }
+
+  function challengeMessage(message) {
+    $('challengeStatus').hidden = false;
+    $('challengeStatus').textContent = message;
+  }
+
+  function openChallenge(code) {
+    const config = WindChallenge.parse(code);
+    if (!config) {
+      challengeMessage('코드를 확인해 주세요. 예: W1-E-0000000');
+      return;
     }
-    setTimeout(batch, 0);
+    $('challengeCode').value = config.code;
+    setChallengeBusy(true);
+    challengeMessage('세 번 안에 배달할 수 있는 조건을 확인하고 있어요.');
+    const iterator = WindChallenge.generate(config);
+    runBatches(iterator, ++generation, count => challengeMessage('성공 경로 확인 중 · ' + count + '개 입력 검사'), challenge => {
+      setChallengeBusy(false);
+      start(challenge.stage, challenge);
+    });
+  }
+
+  $('challengeForm').onsubmit = event => {
+    event.preventDefault();
+    openChallenge($('challengeCode').value);
+  };
+  $('challengeNew').onclick = () => {
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    openChallenge(WindChallenge.encode(seed, $('challengeMethod').value));
   };
 
   $('advance').onclick = () => {
     if (state.demo && savedPlayer) restorePlayer('내 배달로 돌아왔어요.');
-    else if (state.phase === 'delivered' && state.stage.id < Stages.length) start(Stages[state.stage.id]);
+    else if (!state.challenge && state.phase === 'delivered' && state.stage.id < Stages.length) start(Stages[state.stage.id]);
     else show('map');
   };
   $('restart').onclick = $('retryResult').onclick = () => start(state.stage, state.challenge);

@@ -165,3 +165,19 @@ footer {
 #timingCsv {margin-top:8px}
 .labCard table {table-layout:fixed}
 .labCard th,.labCard td {overflow-wrap:anywhere}
+
+.challenge-card {
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:9px 16px;
+  margin-top:15px; padding:13px 15px; border:1px solid var(--line);
+  border-radius:12px; background:#f0f3e6;
+}
+.challenge-card h3, .challenge-card p {margin:0}
+.challenge-card p {color:var(--muted); font-size:14px}
+.challenge-input {display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:14px}
+.challenge-input select, .challenge-input input {
+  color:var(--ink); background:#fffdf6; border:1px solid #bfc8b0; border-radius:8px;
+  min-height:35px; padding:5px 8px; font:inherit;
+}
+.challenge-input input {width:138px; max-width:100%; font-family:ui-monospace,monospace}
+#challengePlaying {font-weight:700; color:var(--green)}
+@media(max-width:780px) {.challenge-card {grid-template-columns:1fr}}
