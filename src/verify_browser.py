@@ -226,6 +226,24 @@ with sync_playwright() as playwright:
     record("도전 코드와 점수", "코드 재현, 방법 잠금, 시범 제외, 코드별 최고 점수 저장",
            {"code": code, "wind": -8, "method": "midpoint", "stars": 3})
 
+    page.locator("[data-nav=map]").click()
+    page.evaluate("""() => {
+      window.challengeStart = performance.now();
+      window.challengeLongTasks = [];
+      new PerformanceObserver(list => {
+        challengeLongTasks.push(...list.getEntries().map(entry => entry.duration));
+      }).observe({type: 'longtask'});
+    }""")
+    page.locator("#challengeMethod").select_option("euler")
+    page.locator("#challengeNew").click()
+    expect(page.locator("#challengePlaying")).to_be_visible()
+    new_code = page.locator("#challengeCode").input_value()
+    assert new_code.startswith("W1-E-") and len(new_code) == 12
+    expect(page.locator("#method")).to_have_value("euler")
+    elapsed, long_tasks = page.evaluate("() => [performance.now()-challengeStart, challengeLongTasks]")
+    record("새 바람 도전 생성", "코드 생성 후 경기 진입 및 지정한 적분법 적용",
+           {"code": new_code, "elapsedMsIncludingInput": round(elapsed, 1), "longTasksMs": long_tasks})
+
     page.locator("[data-nav=lab]").click()
     page.locator("#measure").click()
     expect(page.locator("#labStatus")).to_contain_text("측정 완료")
