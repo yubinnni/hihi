@@ -3,8 +3,9 @@ const Painter=(()=>{
   const W=1080,H=468,scale=32,ground=398,maxPull=98;
   const X=x=>x*scale,Y=y=>ground-y*scale;
   function image(src){const asset=new Image();asset.src=src;return asset;}
-  const meadow=image('assets/meadow.webp'),cat=image('assets/hachiware.png');
-  const landmarks=[null,image('assets/stamp-2.webp'),image('assets/stamp-3.webp')];
+  const meadow=image('assets/meadow.webp');
+  const courier=image('assets/usagi.png');
+  const landmarks=[image('assets/references/chiikawa-meadow.png'),image('assets/references/chiikawa-shop.png'),image('assets/stamp-3.webp')];
   const loaded=asset=>asset?.complete&&asset.naturalWidth>0;
   function line(c,points,color,width,dash=[]) {
     if(!points.length)return;
@@ -71,7 +72,8 @@ const Painter=(()=>{
     const marker=landmarks[s.stage.id-1];
     if(loaded(marker)) {
       c.save();c.globalAlpha=.85;c.beginPath();c.ellipse(899,346,80,49,0,0,2*Math.PI);c.clip();
-      c.drawImage(marker,815,291,168,112);c.restore();
+      const drawWidth=155, drawHeight=drawWidth*marker.naturalHeight/marker.naturalWidth;
+      c.drawImage(marker,821,346-drawHeight/2,drawWidth,drawHeight);c.restore();
     }
     if(s.shake>now)c.translate(Math.sin(now*.1)*2,0);
     const zone=s.stage.zone;
@@ -80,27 +82,32 @@ const Painter=(()=>{
       c.fillStyle='#e8fff538';c.fillRect(X(zone.x),0,X(zone.w),bottom);
       line(c,[[X(zone.x),bottom],[X(zone.x+zone.w),bottom]],'#679b98',2,[9,7]);
       flag(c,X(zone.x),bottom,zone.wx);flag(c,X(zone.x+zone.w),bottom,zone.wx);
-      text(c,'상공 바람길   ↗   9 m/s',X(zone.x)+26,bottom-11,15,'#426c64');
+      text(c,'상공 바람길   ↗   '+zone.wx+' m/s',X(zone.x)+26,bottom-11,15,'#426c64');
     }
     box(c,0,ground,W,5,1,'#82a476');
     for(const b of s.stage.blocks)if(!s.removed.includes(b.id))drawBlock(c,b);
     const delivered=s.phase==='delivered';
     mailbox(c,s.stage.target,delivered,now-s.endAt);
     flag(c,X(s.stage.target.x+s.stage.target.w)+22,ground,s.stage.wind);
-    if(s.trail)path(c,s.previous,'#49688bb0',3,[7,7]);
-    path(c,s.current,'#fffcf1ee',3);
+    const current=s.activeShot || s.finishedShot;
+    if(s.trail && s.lastShot && !s.demo && s.lastShot!==current)path(c,s.lastShot.path,'#49688bb0',3,[7,7]);
+    if(current)path(c,current.path,'#fffcf1ee',3);
     const ax=X(Physics.start.x),ay=Y(Physics.start.y);
     const moving=s.phase==='flying'||delivered||s.phase==='spent';
     let px=ax,py=ay;
-    if(moving&&s.p){px=X(s.p.x);py=Y(s.p.y);}
-    else if(s.aim){px-=s.aim.vx/Physics.maxSpeed*maxPull;py+=s.aim.vy/Physics.maxSpeed*maxPull;}
+    if(moving&&current){px=X(current.flight.x);py=Y(current.flight.y);}
+    else if(s.aim){
+      const velocity=Physics.input(s.aim.angle,s.aim.speed);
+      px-=velocity.vx/Physics.maxSpeed*maxPull;
+      py+=velocity.vy/Physics.maxSpeed*maxPull;
+    }
     for(const stick of [[[ax,ground],[ax-2,ay+23],[ax-20,ay-3]],[[ax-2,ay+23],[ax+18,ay-6]]]) {
       line(c,stick,'#6d5442',12);line(c,stick,'#be9067',7);
     }
     const pouch=moving?[ax,ay+3]:[px,py];
     line(c,[[ax-20,ay-3],pouch],'#875c59',5);
     if(s.aim&&!moving) {
-      const preview=Physics.launch(s.aim,s.removed),trace=[];
+      const preview=Physics.launch(Physics.input(s.aim.angle,s.aim.speed),s.removed,s.integration),trace=[];
       for(let i=0;i<66&&preview.status==='flying';i++){
         Physics.step(s.stage,preview);
         if(i%5===0)trace.push({x:preview.x,y:preview.y});
@@ -109,8 +116,11 @@ const Painter=(()=>{
     }
     if(!delivered||now-s.endAt<480) {
       c.save();c.translate(px,py);
-      if(s.phase==='flying')c.rotate(Math.max(-.28,Math.min(.28,-s.p.vy*.026)));
-      if(loaded(cat))c.drawImage(cat,-18,-24,36,43);
+      if(s.phase==='flying')c.rotate(Math.max(-.28,Math.min(.28,-current.flight.vy*.026)));
+      if(loaded(courier)){
+        const height=55, width=height*courier.naturalWidth/courier.naturalHeight;
+        c.drawImage(courier,-width/2,-height+16,width,height);
+      }
       else {box(c,-16,-19,32,38,14,'#fffbed','#526565');text(c,'✉',0,7,15,'#5c7490','center');}
       c.restore();
     }
@@ -122,10 +132,7 @@ const Painter=(()=>{
       c.translate(X(b.x)+b.dx*age,Y(b.y)+b.dy*age+170*age*age);
       c.rotate(b.dx*age*.07);box(c,-3,-2,7,4,1,'#bb8553');c.restore();
     }
-    if(s.aim&&!moving) {
-      box(c,14,14,190,34,16,'#fff9e8ed','#abb79b');
-      text(c,s.aim.angle+'°   ·   '+s.aim.speed.toFixed(2)+' m/s',109,37,16,'#49675a','center');
-    }
+
     c.restore();
   }
   return {draw,X,Y,W,H,maxPull};

@@ -22,10 +22,10 @@
     <div class="postcard">
       <div class="intro"><span class="kicker">VILLAGE AIR MAIL</span>
         <h1>바람새 우편국<span>치이카와 마을편</span></h1>
-        <p>바람을 읽고, 새총을 당겨요.<br>우편 배달부와 함께 마을에 편지를 전해 주세요.</p>
+        <p>바람을 읽고, 새총을 당겨요.<br>우사기와 함께 마을에 편지를 전해 주세요.</p>
         <button id="startBtn" class="primary">✉　첫 배달 시작</button>
       </div>
-      <div class="picture"><img src="assets/post-office.webp" alt="편지를 전하는 파스텔 마을 우편국">
+      <div class="picture"><img src="assets/references/chiikawa-shop.png" alt="치이카와, 하치와레, 우사기가 있는 마을 상점">
         <span class="seal" aria-hidden="true">AIR MAIL<b>✉</b>우편국</span>
       </div>
     </div>
@@ -37,7 +37,7 @@
   <section id="game" hidden>
     <div class="sectionhead playhead"><div><p class="kicker" id="stageNum"></p><h2 id="stageTitle"></h2></div><div class="pills"><span id="wind"></span><span id="attempts"></span></div></div>
     <div class="field">
-      <canvas id="world" width="1080" height="468" aria-label="캐릭터를 뒤로 당겨 발사하는 배달 게임" tabindex="0"></canvas>
+      <canvas id="world" width="1080" height="468" aria-label="우사기를 뒤로 당겨 발사하는 배달 게임" tabindex="0"></canvas>
       <div id="result" class="result" hidden><div>
         <p id="resultLabel" class="kicker"></p><div id="resultStars" class="stars"></div><h2 id="resultTitle"></h2><p id="resultText"></p>
         <div class="controls"><button id="retryResult">다시 도전</button><button class="primary" id="advance">다음 배달</button></div>
@@ -47,7 +47,17 @@
       <p id="status" role="status"></p>
       <div class="controls"><label><input id="trail" type="checkbox" checked> 지난 궤적</label><button id="demo">시범 발사</button><button id="restart">처음부터</button></div>
     </div>
-    <p class="help">캐릭터를 누른 채 왼쪽 아래로 당기세요. 방향키로 각도와 속도를 조절하고 Space로 발사할 수도 있어요.</p>
+    <div class="shot-panel" aria-label="발사 비교">
+      <div class="shot-setting"><label for="method">적분법</label>
+        <select id="method"><option value="euler">반암시적 오일러</option><option value="midpoint">중점법 (RK2)</option></select>
+      </div>
+      <div class="shot-details">
+        <p id="lastShot" hidden></p><p id="shotOutcome" hidden></p>
+        <p id="currentAim">우사기를 당기면 현재 각도와 속도가 표시돼요.</p>
+        <p id="aimDifference" hidden></p>
+      </div>
+    </div>
+    <p class="help">우사기를 누른 채 왼쪽 아래로 당기세요. 방향키로 각도와 속도를 조절하고 Space로 발사할 수도 있어요.</p>
   </section>
   <section id="lab" hidden>
     <div class="sectionhead"><div><p class="kicker">FLIGHT LAB</p><h2>비행 실험실</h2></div><button class="primary" id="measure">실험 실행</button></div>
@@ -60,6 +70,7 @@
 <script src="data/stages.js"></script>
 <script src="data/conditions.js"></script>
 <script src="src/physics.js"></script>
+<script src="src/flight-record.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/experiments.js"></script>
 <script src="src/render.js"></script>

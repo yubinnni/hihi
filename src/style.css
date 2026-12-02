@@ -142,3 +142,23 @@ footer {
   .result>div {padding:6px 10px}.result p:not(.kicker) {margin:4px 0;font-size:12px}
   .result .controls button {padding:4px 7px}.stars {font-size:16px}
 }
+
+.shot-panel {
+  display:grid; grid-template-columns:auto 1fr; gap:10px 20px; align-items:start;
+  padding:10px 13px; margin-top:9px; border:1px solid var(--line);
+  background:var(--paper); border-radius:12px; font-size:14px;
+}
+.shot-setting {display:flex; align-items:center; gap:8px; font-weight:700}
+.shot-setting select {
+  max-width:100%; min-height:33px; color:var(--ink); background:#fffdf6;
+  border:1px solid #c9ccb7; border-radius:7px; font:inherit; padding:4px;
+}
+.shot-details p {margin:0; line-height:1.5}
+#lastShot {color:#365678; font-weight:700}
+#shotOutcome {color:var(--muted)}
+#aimDifference {color:#9b3e38; font-weight:750}
+.picture {background:#efd9c4}
+.picture img {object-fit:contain; background:#b8e0f1; object-position:center}
+@media(max-width:600px) {
+  .shot-panel {grid-template-columns:1fr; gap:7px; font-size:13px}
+}
