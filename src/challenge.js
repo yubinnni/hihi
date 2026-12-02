@@ -36,7 +36,11 @@ const WindChallenge = ((P, stages) => {
     for (let i = 0; i < candidateLimit; i++) {
       const base = stages[Math.floor(next() * stages.length)];
       const wind = (Math.floor(next() * 33) - 16) / 2;
-      const zone = base.zone && { ...base.zone, wx: 5 + Math.floor(next() * 13) / 2, wy: 1 + Math.floor(next() * 7) / 4 };
+      const zone = base.zone && {
+        ...base.zone,
+        wx: 5 + Math.floor(next() * 13) / 2,
+        wy: 1 + Math.floor(next() * 7) / 4,
+      };
       const stage = { ...base, wind, zone };
       const solution = yield* P.findDelivery(stage, [], integration);
       if (solution) return { ...config, stage, solution, candidates: i + 1, fallback: false };
@@ -51,6 +55,8 @@ const WindChallenge = ((P, stages) => {
   }
 
   return { encode, parse, generate };
-})(typeof module === 'undefined' ? Physics : require('./physics.js'),
-  typeof module === 'undefined' ? Stages : require('../data/stages.js'));
+})(
+  typeof module === 'undefined' ? Physics : require('./physics.js'),
+  typeof module === 'undefined' ? Stages : require('../data/stages.js'),
+);
 if (typeof module !== 'undefined') module.exports = WindChallenge;

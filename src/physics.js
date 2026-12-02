@@ -28,7 +28,7 @@ const Physics = (() => {
   }
 
   function input(angle, speed) {
-    const radians = angle * Math.PI / 180;
+    const radians = (angle * Math.PI) / 180;
     return { vx: Math.cos(radians) * speed, vy: Math.sin(radians) * speed };
   }
 
@@ -50,8 +50,13 @@ const Physics = (() => {
   }
 
   function inWindZone(zone, position) {
-    return Boolean(zone && position.x >= zone.x && position.x <= zone.x + zone.w &&
-      position.y >= zone.y && position.y <= zone.y + zone.h);
+    return Boolean(
+      zone &&
+        position.x >= zone.x &&
+        position.x <= zone.x + zone.w &&
+        position.y >= zone.y &&
+        position.y <= zone.y + zone.h,
+    );
   }
 
   function windAt(stage, position) {
@@ -65,8 +70,8 @@ const Physics = (() => {
     const ay = -g - resistance * (state.vy - wy);
     if (method === 'midpoint') {
       // k2의 위치 미분은 중간 속도이며, 가속도도 같은 중간 속도에서 다시 계산한다.
-      const vxMid = state.vx + ax * h / 2;
-      const vyMid = state.vy + ay * h / 2;
+      const vxMid = state.vx + (ax * h) / 2;
+      const vyMid = state.vy + (ay * h) / 2;
       state.x += vxMid * h;
       state.y += vyMid * h;
       state.vx += -resistance * (vxMid - wx) * h;
@@ -86,8 +91,15 @@ const Physics = (() => {
     const bottom = rect.y - r;
     const top = rect.y + rect.h + r;
     if (r > 0 && x > left && x < right && y > bottom && y < top) {
-      const faces = [[-1, 0, x-left], [1, 0, right-x], [0, -1, y-bottom], [0, 1, top-y]];
-      const [nx, ny, depth] = faces.reduce((nearest, face) => face[2] < nearest[2] ? face : nearest);
+      const faces = [
+        [-1, 0, x - left],
+        [1, 0, right - x],
+        [0, -1, y - bottom],
+        [0, 1, top - y],
+      ];
+      const [nx, ny, depth] = faces.reduce((nearest, face) =>
+        face[2] < nearest[2] ? face : nearest,
+      );
       return { f: 0, nx, ny, depth };
     }
 
@@ -103,8 +115,8 @@ const Physics = (() => {
         if (position < min || position > max) return null;
         continue;
       }
-      const near = Math.min((min-position)/delta, (max-position)/delta);
-      const far = Math.max((min-position)/delta, (max-position)/delta);
+      const near = Math.min((min - position) / delta, (max - position) / delta);
+      const far = Math.max((min - position) / delta, (max - position) / delta);
       if (near > entry) {
         entry = near;
         nx = isX ? -Math.sign(delta) : 0;
@@ -134,7 +146,13 @@ const Physics = (() => {
   function react(flight, contact) {
     const { block, nx, ny, depth } = contact;
     const normal = flight.vx * nx + flight.vy * ny;
-    const event = { id: block.id, material: block.material, x: flight.x, y: flight.y, time: flight.time };
+    const event = {
+      id: block.id,
+      material: block.material,
+      x: flight.x,
+      y: flight.y,
+      time: flight.time,
+    };
     if (block.material === 'wood' && -normal >= woodImpact) {
       flight.removed.push(block.id);
       flight.vx *= damping;
@@ -226,8 +244,25 @@ const Physics = (() => {
   }
 
   return {
-    dt, g, mass, drag, radius, maxSpeed, shotLimit, start, methods, settings, input, launch,
-    inWindZone, windAt, integrate, sweep, step, simulate, findDelivery,
+    dt,
+    g,
+    mass,
+    drag,
+    radius,
+    maxSpeed,
+    shotLimit,
+    start,
+    methods,
+    settings,
+    input,
+    launch,
+    inWindZone,
+    windAt,
+    integrate,
+    sweep,
+    step,
+    simulate,
+    findDelivery,
   };
 })();
 if (typeof module !== 'undefined') module.exports = Physics;

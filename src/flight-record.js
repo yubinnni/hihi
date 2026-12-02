@@ -13,7 +13,13 @@ const FlightRecord = ((P) => {
     return {
       flight,
       input: { angle: aim.angle, speed: aim.speed },
-      stage: { id: stage.id, name: stage.name, wx: stage.wind, wy: 0, zone: stage.zone ? { ...stage.zone } : null },
+      stage: {
+        id: stage.id,
+        name: stage.name,
+        wx: stage.wind,
+        wy: 0,
+        zone: stage.zone ? { ...stage.zone } : null,
+      },
       integration: { ...integration },
       challenge,
       initialRemoved: [...removed],
@@ -30,13 +36,25 @@ const FlightRecord = ((P) => {
     shot.events.push(...flight.events);
     for (const sample of flight.windSamples) {
       const previous = shot.windChanges.at(-1);
-      if (!previous || sample.wx !== previous.wx || sample.wy !== previous.wy ||
-        sample.localWind !== previous.localWind) shot.windChanges.push(sample);
+      if (
+        !previous ||
+        sample.wx !== previous.wx ||
+        sample.wy !== previous.wy ||
+        sample.localWind !== previous.localWind
+      )
+        shot.windChanges.push(sample);
     }
     if (flight.status !== 'flying') {
       shot.outcome = {
-        reason: flight.status, x: flight.x, y: flight.y, vx: flight.vx, vy: flight.vy,
-        time: flight.time, ticks: flight.tick, peak: flight.peak, inZone: flight.inZone,
+        reason: flight.status,
+        x: flight.x,
+        y: flight.y,
+        vx: flight.vx,
+        vy: flight.vy,
+        time: flight.time,
+        ticks: flight.tick,
+        peak: flight.peak,
+        inZone: flight.inZone,
         removed: [...flight.removed],
       };
     }
@@ -58,12 +76,15 @@ const FlightRecord = ((P) => {
     const angle = ((current.angle - previous.angle + 540) % 360) - 180;
     const speed = current.speed - previous.speed;
     const signed = (number, digits) => (number > 0 ? '+' : '') + number.toFixed(digits);
-    return (angle === 0 ? '각도 동일' : '각도 ' + signed(angle, 0) + '°') +
-      ' · ' + (speed === 0 ? '속도 동일' : '속도 ' + signed(speed, 2) + ' m/s');
+    return (
+      (angle === 0 ? '각도 동일' : '각도 ' + signed(angle, 0) + '°') +
+      ' · ' +
+      (speed === 0 ? '속도 동일' : '속도 ' + signed(speed, 2) + ' m/s')
+    );
   }
 
   function resultLabel(shot) {
-    const labels = shot.events.slice(0, 3).map(event => {
+    const labels = shot.events.slice(0, 3).map((event) => {
       if (event.type === 'break') return '상자 ' + event.id + ' 파괴';
       return event.material === 'wood' ? '상자 ' + event.id + ' 충돌' : '돌 ' + event.id + ' 반사';
     });

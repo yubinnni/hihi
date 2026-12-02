@@ -1,7 +1,7 @@
 // [과제 목적] 새총 입력, 발사 기록, 배달 상태와 시범을 관리한다.
 (() => {
   'use strict';
-  const $ = id => document.getElementById(id);
+  const $ = (id) => document.getElementById(id);
   const canvas = $('world');
   const context = canvas.getContext('2d');
   const P = Physics;
@@ -28,10 +28,13 @@
 
   try {
     const saved = JSON.parse(localStorage.getItem(starKey));
-    if (Array.isArray(saved)) best = best.map((_, i) => Math.min(3, Math.max(0, Math.floor(+saved[i] || 0))));
+    if (Array.isArray(saved))
+      best = best.map((_, i) => Math.min(3, Math.max(0, Math.floor(+saved[i] || 0))));
   } catch {}
 
-  const status = message => { $('status').textContent = message; };
+  const status = (message) => {
+    $('status').textContent = message;
+  };
 
   function routes() {
     $('routes').replaceChildren();
@@ -39,9 +42,16 @@
       const button = document.createElement('button');
       const stars = best[stage.id - 1];
       button.className = 'route';
-      button.innerHTML = '<img src="assets/stamp-' + stage.id + '.webp" alt="">' +
-        '<span><strong>' + stage.name + '</strong><em>' + stage.place +
-        (stars ? ' · ' + '★'.repeat(stars) : '') + '</em></span>';
+      button.innerHTML =
+        '<img src="assets/stamp-' +
+        stage.id +
+        '.webp" alt="">' +
+        '<span><strong>' +
+        stage.name +
+        '</strong><em>' +
+        stage.place +
+        (stars ? ' · ' + '★'.repeat(stars) : '') +
+        '</em></span>';
       button.onclick = () => start(stage);
       $('routes').append(button);
     }
@@ -56,13 +66,18 @@
     $('lastShot').textContent = previous
       ? '지난 발사 ' + R.aimLabel(previous.input) + ' · ' + P.methods[previous.integration.method]
       : '';
-    const outcome = (demo ? finishedShot : finishedShot || previous);
+    const outcome = demo ? finishedShot : finishedShot || previous;
     $('shotOutcome').hidden = !outcome;
-    $('shotOutcome').textContent = outcome ? R.resultLabel(outcome) + ' · x ' + outcome.outcome.x.toFixed(2) + ' m' : '';
-    $('currentAim').textContent = aim ? '현재 조준 ' + R.aimLabel(aim)
-      : activeShot ? '비행 중 ' + R.aimLabel(activeShot.input)
-      : finishedShot ? '마지막 발사 ' + R.aimLabel(finishedShot.input)
-      : '우사기를 당기면 각도와 속도가 표시돼요.';
+    $('shotOutcome').textContent = outcome
+      ? R.resultLabel(outcome) + ' · x ' + outcome.outcome.x.toFixed(2) + ' m'
+      : '';
+    $('currentAim').textContent = aim
+      ? '현재 조준 ' + R.aimLabel(aim)
+      : activeShot
+        ? '비행 중 ' + R.aimLabel(activeShot.input)
+        : finishedShot
+          ? '마지막 발사 ' + R.aimLabel(finishedShot.input)
+          : '우사기를 당기면 각도와 속도가 표시돼요.';
     $('aimDifference').hidden = !(previous && aim);
     $('aimDifference').textContent = previous && aim ? R.difference(previous.input, aim) : '';
     $('method').disabled = Boolean(drag) || state.phase !== 'ready' || Boolean(state.challenge);
@@ -88,8 +103,14 @@
     for (const id of ['home', 'map', 'game', 'lab']) {
       $(id).hidden = !(id === place || (place === 'home' && id === 'map'));
     }
-    document.querySelectorAll('nav button').forEach(button =>
-      button.classList.toggle('active', button.dataset.nav === (place === 'game' ? 'map' : place)));
+    document
+      .querySelectorAll('nav button')
+      .forEach((button) =>
+        button.classList.toggle(
+          'active',
+          button.dataset.nav === (place === 'game' ? 'map' : place),
+        ),
+      );
     if (place === 'map' || place === 'home') {
       routes();
       setChallengeBusy(false);
@@ -104,20 +125,32 @@
     if (wy) $('wind').textContent = '↗ 상공풍 ' + wx + ' / ' + wy + ' m/s';
     else if (wx === 0) $('wind').textContent = '⚑ 무풍 0 m/s';
     else $('wind').textContent = (wx < 0 ? '← 맞바람 ' : '→ 뒷바람 ') + Math.abs(wx) + ' m/s';
-    $('attempts').textContent = demo ? '컴퓨터 시범' : '남은 편지 ' + (P.shotLimit - shots) + ' / ' + P.shotLimit;
+    $('attempts').textContent = demo
+      ? '컴퓨터 시범'
+      : '남은 편지 ' + (P.shotLimit - shots) + ' / ' + P.shotLimit;
     const line = $('challengePlaying');
     line.hidden = !state.challenge;
     if (!state.challenge) return;
     const stars = state.phase === 'delivered' && !demo ? P.shotLimit + 1 - shots : 0;
     const best = challengeStars(state.challenge.code);
-    line.textContent = state.challenge.code + ' · ' + shots + ' / ' + P.shotLimit +
-      '회 사용 · 별 ' + stars + ' · 최고 ' + (best ? '★'.repeat(best) + ' (' + (P.shotLimit + 1 - best) + '회)' : '기록 없음');
+    line.textContent =
+      state.challenge.code +
+      ' · ' +
+      shots +
+      ' / ' +
+      P.shotLimit +
+      '회 사용 · 별 ' +
+      stars +
+      ' · 최고 ' +
+      (best ? '★'.repeat(best) + ' (' + (P.shotLimit + 1 - best) + '회)' : '기록 없음');
   }
 
   function challengeStars(code) {
     if (!bestChallenges.has(code)) {
       let stored = 0;
-      try { stored = Number(localStorage.getItem(challengeKey + code)); } catch {}
+      try {
+        stored = Number(localStorage.getItem(challengeKey + code));
+      } catch {}
       bestChallenges.set(code, Math.min(3, Math.max(0, Math.floor(stored || 0))));
     }
     return bestChallenges.get(code);
@@ -129,11 +162,15 @@
       const code = state.challenge.code;
       const score = Math.max(stars, challengeStars(code));
       bestChallenges.set(code, score);
-      try { localStorage.setItem(challengeKey + code, String(score)); } catch {}
+      try {
+        localStorage.setItem(challengeKey + code, String(score));
+      } catch {}
     } else {
       const i = state.stage.id - 1;
       best[i] = Math.max(best[i], stars);
-      try { localStorage.setItem(starKey, JSON.stringify(best)); } catch {}
+      try {
+        localStorage.setItem(starKey, JSON.stringify(best));
+      } catch {}
     }
   }
 
@@ -149,9 +186,21 @@
     show('game');
     savedPlayer = null;
     state = {
-      stage, challenge, integration: challenge?.integration ?? P.settings(method),
-      phase: 'ready', shots: 0, removed: [], activeShot: null, lastShot: null, finishedShot: null,
-      aim: null, demo: false, bits: [], shake: 0, endAt: 0, trail: $('trail').checked,
+      stage,
+      challenge,
+      integration: challenge?.integration ?? P.settings(method),
+      phase: 'ready',
+      shots: 0,
+      removed: [],
+      activeShot: null,
+      lastShot: null,
+      finishedShot: null,
+      aim: null,
+      demo: false,
+      bits: [],
+      shake: 0,
+      endAt: 0,
+      trail: $('trail').checked,
     };
     $('result').hidden = true;
     $('stageNum').textContent = challenge ? 'WIND CHALLENGE' : 'DELIVERY ROUTE  /  0' + stage.id;
@@ -171,7 +220,13 @@
   function launch(input) {
     if (state.phase !== 'ready' || input.speed < minLaunchSpeed) return;
     if (!state.demo) state.shots++;
-    state.activeShot = R.begin(state.stage, input, state.removed, state.integration, state.challenge?.code);
+    state.activeShot = R.begin(
+      state.stage,
+      input,
+      state.removed,
+      state.integration,
+      state.challenge?.code,
+    );
     state.phase = 'flying';
     state.aim = null;
     accumulator = 0;
@@ -185,12 +240,23 @@
     const win = phase === 'delivered';
     const stars = win && !demo ? P.shotLimit + 1 - shots : 0;
     $('resultLabel').textContent = demo ? 'COMPUTER DEMO' : win ? 'DELIVERED' : 'RETURN TO SENDER';
-    $('resultTitle').textContent = win ? (demo ? '시범 배달 성공' : '편지가 도착했어요!') : '편지가 돌아왔어요';
-    $('resultStars').textContent = win && !demo ? '★'.repeat(stars) + '☆'.repeat(P.shotLimit - stars) : '✉';
-    $('resultText').textContent = demo ? R.resultLabel(state.finishedShot)
-      : win ? shots + '번째 발사로 ' + stage.place + '에 배달했어요.'
-      : R.resultLabel(state.finishedShot) + ' · 편지 ' + shots + '통 사용';
-    $('advance').textContent = demo ? '내 배달로 복귀' : win && !state.challenge && stage.id < Stages.length ? '다음 배달' : '배달 지도';
+    $('resultTitle').textContent = win
+      ? demo
+        ? '시범 배달 성공'
+        : '편지가 도착했어요!'
+      : '편지가 돌아왔어요';
+    $('resultStars').textContent =
+      win && !demo ? '★'.repeat(stars) + '☆'.repeat(P.shotLimit - stars) : '✉';
+    $('resultText').textContent = demo
+      ? R.resultLabel(state.finishedShot)
+      : win
+        ? shots + '번째 발사로 ' + stage.place + '에 배달했어요.'
+        : R.resultLabel(state.finishedShot) + ' · 편지 ' + shots + '통 사용';
+    $('advance').textContent = demo
+      ? '내 배달로 복귀'
+      : win && !state.challenge && stage.id < Stages.length
+        ? '다음 배달'
+        : '배달 지도';
     $('result').hidden = false;
   }
 
@@ -222,9 +288,9 @@
     Sound.play('hit');
     state.shake = now + 140;
     if (event.type !== 'break') return;
-    state.bits = state.bits.filter(bit => now - bit.time < 650);
+    state.bits = state.bits.filter((bit) => now - bit.time < 650);
     for (let i = 0; i < 10; i++) {
-      state.bits.push({ ...event, time: now, dx: (i - 4) * 22, dy: -32 - (i * 37) % 85 });
+      state.bits.push({ ...event, time: now, dx: (i - 4) * 22, dy: -32 - ((i * 37) % 85) });
     }
   }
 
@@ -254,17 +320,23 @@
 
   function canvasPoint(event) {
     const rect = canvas.getBoundingClientRect();
-    return { x: (event.clientX - rect.left) * D.W / rect.width, y: (event.clientY - rect.top) * D.H / rect.height };
+    return {
+      x: ((event.clientX - rect.left) * D.W) / rect.width,
+      y: ((event.clientY - rect.top) * D.H) / rect.height,
+    };
   }
 
   function pulled(event) {
     const position = canvasPoint(event);
     const dx = drag.x - position.x;
     const dy = position.y - drag.y;
-    return aimAt(Math.atan2(dy, dx) * 180 / Math.PI, Math.hypot(dx, dy) / D.maxPull * P.maxSpeed);
+    return aimAt(
+      (Math.atan2(dy, dx) * 180) / Math.PI,
+      (Math.hypot(dx, dy) / D.maxPull) * P.maxSpeed,
+    );
   }
 
-  canvas.onpointerdown = event => {
+  canvas.onpointerdown = (event) => {
     if (event.button !== 0 || drag || state?.phase !== 'ready') return;
     const position = canvasPoint(event);
     if (Math.hypot(position.x - D.X(P.start.x), position.y - D.Y(P.start.y)) > pickRadius) return;
@@ -274,18 +346,18 @@
     state.aim = null;
     showAim();
   };
-  canvas.onpointermove = event => {
+  canvas.onpointermove = (event) => {
     if (drag?.id !== event.pointerId) return;
     state.aim = pulled(event);
     showAim();
   };
-  canvas.onpointerup = event => {
+  canvas.onpointerup = (event) => {
     if (drag?.id !== event.pointerId) return;
     const input = pulled(event);
     clearAim();
     launch(input);
   };
-  canvas.onpointercancel = canvas.onlostpointercapture = event => {
+  canvas.onpointercancel = canvas.onlostpointercapture = (event) => {
     if (drag?.id === event.pointerId) clearAim();
   };
   window.addEventListener('blur', clearAim);
@@ -297,19 +369,25 @@
     }
   });
 
-  canvas.onkeydown = event => {
+  canvas.onkeydown = (event) => {
     const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Escape'];
     if (!keys.includes(event.key) || state?.phase !== 'ready') return;
     event.preventDefault();
-    if (event.key === 'Escape') { clearAim(); return; }
+    if (event.key === 'Escape') {
+      clearAim();
+      return;
+    }
     if (drag) return;
     const current = state.aim || keyboardDefault;
     if (event.key === ' ') {
       if (!event.repeat) launch(current);
       return;
     }
-    const angle = current.angle + (event.key === 'ArrowLeft' ? 1 : event.key === 'ArrowRight' ? -1 : 0);
-    const speed = current.speed + (event.key === 'ArrowUp' ? aimStep : event.key === 'ArrowDown' ? -aimStep : 0);
+    const angle =
+      current.angle + (event.key === 'ArrowLeft' ? 1 : event.key === 'ArrowRight' ? -1 : 0);
+    const speed =
+      current.speed +
+      (event.key === 'ArrowUp' ? aimStep : event.key === 'ArrowDown' ? -aimStep : 0);
     state.aim = aimAt(Math.min(88, Math.max(1, angle)), speed);
     showAim();
   };
@@ -331,7 +409,10 @@
       const deadline = performance.now() + burstTime;
       do {
         const next = iterator.next();
-        if (next.done) { finish(next.value); return; }
+        if (next.done) {
+          finish(next.value);
+          return;
+        }
         count++;
       } while (performance.now() < deadline);
       progress(count);
@@ -344,20 +425,36 @@
     if (state.phase !== 'ready') return;
     clearAim();
     savedPlayer = state;
-    state = { ...savedPlayer, demo: true, phase: 'search', removed: [...savedPlayer.removed], bits: [], aim: null };
+    state = {
+      ...savedPlayer,
+      demo: true,
+      phase: 'search',
+      removed: [...savedPlayer.removed],
+      bits: [],
+      aim: null,
+    };
     const pending = ++generation;
     const search = P.findDelivery(state.stage, state.removed, state.integration);
     refresh();
     status('현재 장애물과 적분법으로 경로를 찾고 있어요.');
-    runBatches(search, pending, count => status('성공 경로 탐색 중 · ' + count + '개 입력 확인'), input => {
-      if (!input) { restorePlayer('이 탐색 범위에서 성공 입력을 찾지 못했어요.'); return; }
-      state.phase = 'ready';
-      launch(input);
-    });
+    runBatches(
+      search,
+      pending,
+      (count) => status('성공 경로 탐색 중 · ' + count + '개 입력 확인'),
+      (input) => {
+        if (!input) {
+          restorePlayer('이 탐색 범위에서 성공 입력을 찾지 못했어요.');
+          return;
+        }
+        state.phase = 'ready';
+        launch(input);
+      },
+    );
   };
 
   function setChallengeBusy(busy) {
-    for (const id of ['challengeNew', 'challengePlay', 'challengeCode', 'challengeMethod']) $(id).disabled = busy;
+    for (const id of ['challengeNew', 'challengePlay', 'challengeCode', 'challengeMethod'])
+      $(id).disabled = busy;
   }
 
   function challengeMessage(message) {
@@ -375,13 +472,18 @@
     setChallengeBusy(true);
     challengeMessage('세 번 안에 배달할 수 있는 조건을 확인하고 있어요.');
     const iterator = WindChallenge.generate(config);
-    runBatches(iterator, ++generation, count => challengeMessage('성공 경로 확인 중 · ' + count + '개 입력 검사'), challenge => {
-      setChallengeBusy(false);
-      start(challenge.stage, challenge);
-    });
+    runBatches(
+      iterator,
+      ++generation,
+      (count) => challengeMessage('성공 경로 확인 중 · ' + count + '개 입력 검사'),
+      (challenge) => {
+        setChallengeBusy(false);
+        start(challenge.stage, challenge);
+      },
+    );
   }
 
-  $('challengeForm').onsubmit = event => {
+  $('challengeForm').onsubmit = (event) => {
     event.preventDefault();
     openChallenge($('challengeCode').value);
   };
@@ -392,12 +494,15 @@
 
   $('advance').onclick = () => {
     if (state.demo && savedPlayer) restorePlayer('내 배달로 돌아왔어요.');
-    else if (!state.challenge && state.phase === 'delivered' && state.stage.id < Stages.length) start(Stages[state.stage.id]);
+    else if (!state.challenge && state.phase === 'delivered' && state.stage.id < Stages.length)
+      start(Stages[state.stage.id]);
     else show('map');
   };
   $('restart').onclick = $('retryResult').onclick = () => start(state.stage, state.challenge);
-  $('trail').onchange = () => { if (state) state.trail = $('trail').checked; };
-  $('method').onchange = event => {
+  $('trail').onchange = () => {
+    if (state) state.trail = $('trail').checked;
+  };
+  $('method').onchange = (event) => {
     if (state.phase !== 'ready' || drag || state.challenge) return;
     method = event.target.value;
     state.integration = P.settings(method);
@@ -406,7 +511,9 @@
   };
   $('homeBtn').onclick = () => show('home');
   $('startBtn').onclick = () => start(Stages[0]);
-  document.querySelectorAll('[data-nav]').forEach(button => button.onclick = () => show(button.dataset.nav));
+  document
+    .querySelectorAll('[data-nav]')
+    .forEach((button) => (button.onclick = () => show(button.dataset.nav)));
   document.addEventListener('pointerdown', Sound.unlock, { once: true, capture: true });
   document.addEventListener('keydown', Sound.unlock, { once: true, capture: true });
   $('soundBtn').onclick = () => {

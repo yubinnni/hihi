@@ -1,101 +1,168 @@
 <!doctype html>
 <!-- [과제 목적] 설치 없이 게임과 비행 실험실을 연다. -->
 <html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>바람새 우편국 — 치이카와 마을편</title>
-  <link rel="stylesheet" href="src/style.css">
-</head>
-<body>
-<header><div class="top">
-  <button id="homeBtn" class="brand"><span>✉</span> 바람새 우편국</button>
-  <nav aria-label="주 메뉴">
-    <button data-nav="home" class="active">우편국</button>
-    <button data-nav="map">배달 지도</button>
-    <button data-nav="lab">실험실</button>
-  </nav>
-  <button id="soundBtn" class="sound" aria-pressed="true">♫　소리 켬</button>
-</div></header>
-<main>
-  <section id="home">
-    <div class="postcard">
-      <div class="intro"><span class="kicker">VILLAGE AIR MAIL</span>
-        <h1>바람새 우편국<span>치이카와 마을편</span></h1>
-        <p>바람을 읽고, 새총을 당겨요.<br>우사기와 함께 마을에 편지를 전해 주세요.</p>
-        <button id="startBtn" class="primary">✉　첫 배달 시작</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>바람새 우편국 — 치이카와 마을편</title>
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <button id="homeBtn" class="brand"><span>✉</span> 바람새 우편국</button>
+        <nav aria-label="주 메뉴">
+          <button data-nav="home" class="active">우편국</button>
+          <button data-nav="map">배달 지도</button>
+          <button data-nav="lab">실험실</button>
+        </nav>
+        <button id="soundBtn" class="sound" aria-pressed="true">♫　소리 켬</button>
       </div>
-      <div class="picture"><img src="assets/references/chiikawa-shop.png" alt="치이카와, 하치와레, 우사기가 있는 마을 상점">
-        <span class="seal" aria-hidden="true">AIR MAIL<b>✉</b>우편국</span>
-      </div>
-    </div>
-  </section>
-  <section id="map">
-    <div class="sectionhead"><div><p class="kicker">DELIVERY ROUTES</p><h2>배달 지도</h2></div><p id="progress"></p></div>
-    <div class="routes" id="routes"></div>
-    <section class="challenge-card" aria-labelledby="challengeTitle">
-      <div>
-        <h3 id="challengeTitle">바람 도전</h3>
-        <p>같은 코드로 같은 마을과 바람에서 배달할 수 있어요.</p>
-      </div>
-      <div class="challenge-input">
-        <label for="challengeMethod">새 도전 방식</label>
-        <select id="challengeMethod"><option value="euler">반암시적 오일러</option><option value="midpoint">중점법 (RK2)</option></select>
-        <button id="challengeNew">새 코드 만들기</button>
-      </div>
-      <form id="challengeForm" class="challenge-input">
-        <label for="challengeCode">도전 코드</label>
-        <input id="challengeCode" maxlength="12" spellcheck="false" autocomplete="off" placeholder="W1-E-0000000">
-        <button id="challengePlay" class="primary">코드로 시작</button>
-      </form>
-      <p id="challengeStatus" role="status" hidden></p>
-    </section>
-  </section>
-  <section id="game" hidden>
-    <div class="sectionhead playhead"><div><p class="kicker" id="stageNum"></p><h2 id="stageTitle"></h2></div><div class="pills"><span id="wind"></span><span id="attempts"></span></div></div>
-    <div class="field">
-      <canvas id="world" width="1080" height="468" aria-label="우사기를 뒤로 당겨 발사하는 배달 게임" tabindex="0"></canvas>
-      <div id="result" class="result" hidden><div>
-        <p id="resultLabel" class="kicker"></p><div id="resultStars" class="stars"></div><h2 id="resultTitle"></h2><p id="resultText"></p>
-        <div class="controls"><button id="retryResult">다시 도전</button><button class="primary" id="advance">다음 배달</button></div>
-      </div></div>
-    </div>
-    <div class="gamebar">
-      <p id="status" role="status"></p>
-      <div class="controls"><label><input id="trail" type="checkbox" checked> 지난 궤적</label><button id="demo">시범 발사</button><button id="restart">처음부터</button></div>
-    </div>
-    <div class="shot-panel" aria-label="발사 비교">
-      <div class="shot-setting"><label for="method">적분법</label>
-        <select id="method"><option value="euler">반암시적 오일러</option><option value="midpoint">중점법 (RK2)</option></select>
-      </div>
-      <div class="shot-details">
-        <p id="challengePlaying" hidden></p>
-        <p id="lastShot" hidden></p><p id="shotOutcome" hidden></p>
-        <p id="currentAim">우사기를 당기면 현재 각도와 속도가 표시돼요.</p>
-        <p id="aimDifference" hidden></p>
-      </div>
-    </div>
-    <p class="help">우사기를 누른 채 왼쪽 아래로 당기세요. 방향키로 각도와 속도를 조절하고 Space로 발사할 수도 있어요.</p>
-  </section>
-  <section id="lab" hidden>
-    <div class="sectionhead"><div><p class="kicker">FLIGHT LAB</p><h2>비행 실험실</h2></div><button class="primary" id="measure">실험 실행</button></div>
-    <p>오일러와 중점법으로 같은 발사를 계산하고 해석해와 비교해요.</p>
-    <p id="labStatus" class="help" role="status"></p>
-    <button id="timingCsv" hidden>개별 측정 시간 CSV</button>
-    <div id="experiments" class="labGrid"></div>
-    <div class="gamebar audioBox"><div><h3>발사 효과음</h3><p>340 Hz에서 970 Hz까지 변하는 0.32초 사인파</p></div><div class="controls"><button id="listen">들어보기</button><button id="exportWav">WAV 저장</button></div></div>
-  </section>
-  <footer><span>✉　바람새 우편국</span><span>EE370 SOFTWARE LAB　·　오유빈</span></footer>
-</main>
-<script src="data/stages.js"></script>
-<script src="data/conditions.js"></script>
-<script src="src/physics.js"></script>
-<script src="src/challenge.js"></script>
-<script src="src/flight-record.js"></script>
-<script src="src/audio.js"></script>
-<script src="src/experiments.js"></script>
-<script src="src/render.js"></script>
-<script src="src/lab.js"></script>
-<script src="src/game.js"></script>
-</body>
+    </header>
+    <main>
+      <section id="home">
+        <div class="postcard">
+          <div class="intro">
+            <span class="kicker">VILLAGE AIR MAIL</span>
+            <h1>바람새 우편국<span>치이카와 마을편</span></h1>
+            <p>바람을 읽고, 새총을 당겨요.<br />우사기와 함께 마을에 편지를 전해 주세요.</p>
+            <button id="startBtn" class="primary">✉　첫 배달 시작</button>
+          </div>
+          <div class="picture">
+            <img
+              src="assets/references/chiikawa-shop.png"
+              alt="치이카와, 하치와레, 우사기가 있는 마을 상점"
+            />
+            <span class="seal" aria-hidden="true">AIR MAIL<b>✉</b>우편국</span>
+          </div>
+        </div>
+      </section>
+      <section id="map">
+        <div class="sectionhead">
+          <div>
+            <p class="kicker">DELIVERY ROUTES</p>
+            <h2>배달 지도</h2>
+          </div>
+          <p id="progress"></p>
+        </div>
+        <div class="routes" id="routes"></div>
+        <section class="challenge-card" aria-labelledby="challengeTitle">
+          <div>
+            <h3 id="challengeTitle">바람 도전</h3>
+            <p>같은 코드로 같은 마을과 바람에서 배달할 수 있어요.</p>
+          </div>
+          <div class="challenge-input">
+            <label for="challengeMethod">새 도전 방식</label>
+            <select id="challengeMethod">
+              <option value="euler">반암시적 오일러</option>
+              <option value="midpoint">중점법 (RK2)</option>
+            </select>
+            <button id="challengeNew">새 코드 만들기</button>
+          </div>
+          <form id="challengeForm" class="challenge-input">
+            <label for="challengeCode">도전 코드</label>
+            <input
+              id="challengeCode"
+              maxlength="12"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="W1-E-0000000"
+            />
+            <button id="challengePlay" class="primary">코드로 시작</button>
+          </form>
+          <p id="challengeStatus" role="status" hidden></p>
+        </section>
+      </section>
+      <section id="game" hidden>
+        <div class="sectionhead playhead">
+          <div>
+            <p class="kicker" id="stageNum"></p>
+            <h2 id="stageTitle"></h2>
+          </div>
+          <div class="pills"><span id="wind"></span><span id="attempts"></span></div>
+        </div>
+        <div class="field">
+          <canvas
+            id="world"
+            width="1080"
+            height="468"
+            aria-label="우사기를 뒤로 당겨 발사하는 배달 게임"
+            tabindex="0"
+          ></canvas>
+          <div id="result" class="result" hidden>
+            <div>
+              <p id="resultLabel" class="kicker"></p>
+              <div id="resultStars" class="stars"></div>
+              <h2 id="resultTitle"></h2>
+              <p id="resultText"></p>
+              <div class="controls">
+                <button id="retryResult">다시 도전</button
+                ><button class="primary" id="advance">다음 배달</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="shot-panel" aria-label="발사 비교">
+          <div class="shot-setting">
+            <label for="method">적분법</label>
+            <select id="method">
+              <option value="euler">반암시적 오일러</option>
+              <option value="midpoint">중점법 (RK2)</option>
+            </select>
+          </div>
+          <div class="shot-details">
+            <p id="challengePlaying" hidden></p>
+            <p id="lastShot" hidden></p>
+            <p id="shotOutcome" hidden></p>
+            <p id="currentAim">우사기를 당기면 현재 각도와 속도가 표시돼요.</p>
+            <p id="aimDifference" hidden></p>
+          </div>
+        </div>
+        <div class="gamebar">
+          <p id="status" role="status"></p>
+          <div class="controls">
+            <label><input id="trail" type="checkbox" checked /> 지난 궤적</label
+            ><button id="demo">시범 발사</button><button id="restart">처음부터</button>
+          </div>
+        </div>
+        <p class="help">
+          우사기를 누른 채 왼쪽 아래로 당기세요. 방향키로 각도와 속도를 조절하고 Space로 발사할 수도
+          있어요.
+        </p>
+      </section>
+      <section id="lab" hidden>
+        <div class="sectionhead">
+          <div>
+            <p class="kicker">FLIGHT LAB</p>
+            <h2>비행 실험실</h2>
+          </div>
+          <button class="primary" id="measure">실험 실행</button>
+        </div>
+        <p>오일러와 중점법으로 같은 발사를 계산하고 해석해와 비교해요.</p>
+        <p id="labStatus" class="help" role="status"></p>
+        <button id="timingCsv" hidden>개별 측정 시간 CSV</button>
+        <div id="experiments" class="labGrid"></div>
+        <div class="gamebar audioBox">
+          <div>
+            <h3>발사 효과음</h3>
+            <p>340 Hz에서 970 Hz까지 변하는 0.32초 사인파</p>
+          </div>
+          <div class="controls">
+            <button id="listen">들어보기</button><button id="exportWav">WAV 저장</button>
+          </div>
+        </div>
+      </section>
+      <footer><span>✉　바람새 우편국</span><span>EE370 SOFTWARE LAB　·　오유빈</span></footer>
+    </main>
+    <script src="data/stages.js"></script>
+    <script src="data/conditions.js"></script>
+    <script src="src/physics.js"></script>
+    <script src="src/challenge.js"></script>
+    <script src="src/flight-record.js"></script>
+    <script src="src/audio.js"></script>
+    <script src="src/experiments.js"></script>
+    <script src="src/render.js"></script>
+    <script src="src/lab.js"></script>
+    <script src="src/game.js"></script>
+  </body>
 </html>
