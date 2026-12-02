@@ -162,3 +162,6 @@ footer {
 @media(max-width:600px) {
   .shot-panel {grid-template-columns:1fr; gap:7px; font-size:13px}
 }
+#timingCsv {margin-top:8px}
+.labCard table {table-layout:fixed}
+.labCard th,.labCard td {overflow-wrap:anywhere}

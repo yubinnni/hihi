@@ -61,7 +61,9 @@
   </section>
   <section id="lab" hidden>
     <div class="sectionhead"><div><p class="kicker">FLIGHT LAB</p><h2>비행 실험실</h2></div><button class="primary" id="measure">실험 실행</button></div>
-    <p>같은 적분 함수로 시간 간격의 오차와 바람에 따른 비거리를 측정해요.</p>
+    <p>오일러와 중점법으로 같은 발사를 계산하고 해석해와 비교해요.</p>
+    <p id="labStatus" class="help" role="status"></p>
+    <button id="timingCsv" hidden>개별 측정 시간 CSV</button>
     <div id="experiments" class="labGrid"></div>
     <div class="gamebar audioBox"><div><h3>발사 효과음</h3><p>340 Hz에서 970 Hz까지 변하는 0.32초 사인파</p></div><div class="controls"><button id="listen">들어보기</button><button id="exportWav">WAV 저장</button></div></div>
   </section>
