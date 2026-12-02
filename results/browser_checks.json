@@ -1,0 +1,93 @@
+{
+  "browser": "156.0.8078.79",
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "launch": "Playwright 오프라인 URL: 압축 해제본 파일 직접 응답",
+  "fileUrlError": "ERR_BLOCKED_BY_ADMINISTRATOR",
+  "verification": [
+    {
+      "test": "이미지 로드",
+      "expected": "투명 우사기와 첫 화면 로드",
+      "actual": {
+        "sprite": [
+          361,
+          540
+        ],
+        "mode": "Playwright 오프라인 URL: 압축 해제본 파일 직접 응답"
+      },
+      "pass": true
+    },
+    {
+      "test": "실패 → 입력 비교 → 성공",
+      "expected": "32°/12.00 착지, 32°/15.00 성공, 중간 취소는 미차감",
+      "actual": {
+        "previous": 12,
+        "corrected": 15,
+        "difference": 3,
+        "stars": 2
+      },
+      "pass": true
+    },
+    {
+      "test": "세 단계와 3단계 두 공략",
+      "expected": "2단계 보정, 3단계 상자·상공, 중점법 성공",
+      "actual": "마우스와 적분법 선택으로 확인",
+      "pass": true
+    },
+    {
+      "test": "포인터 한계와 3회 실패",
+      "expected": "최대 23 m/s, 캔버스 밖 릴리스, 초기화",
+      "actual": "제한·차감·궤적 초기화 확인",
+      "pass": true
+    },
+    {
+      "test": "상자 상태와 시범 복귀",
+      "expected": "상자·편지·발사 기록 보존 후 재시작에서 복구",
+      "actual": "파괴 후 픽셀 비교 및 기록 일치",
+      "pass": true
+    },
+    {
+      "test": "도전 코드와 점수",
+      "expected": "코드 재현, 방법 잠금, 시범 제외, 코드별 최고 점수 저장",
+      "actual": {
+        "code": "W1-M-0000001",
+        "wind": -8,
+        "method": "midpoint",
+        "stars": 3
+      },
+      "pass": true
+    },
+    {
+      "test": "새 바람 도전 생성",
+      "expected": "코드 생성 후 경기 진입 및 지정한 적분법 적용",
+      "actual": {
+        "code": "W1-E-0OYMVZG",
+        "elapsedMsIncludingInput": 108.5,
+        "longTasksMs": []
+      },
+      "pass": true
+    },
+    {
+      "test": "실험과 효과음 다운로드",
+      "expected": "CSV 3개 및 WAV 일치, 개별 측정 63회, 음소거",
+      "actual": {
+        "timings": 63,
+        "audioSeconds": 0.32,
+        "csvMaxAbsoluteDifference": {
+          "experiment_A.csv": 0.0,
+          "experiment_B.csv": 7.105427357601002e-15,
+          "wind_distances.csv": 0.0
+        }
+      },
+      "pass": true
+    },
+    {
+      "test": "작은 화면과 콘솔",
+      "expected": "390px 가로 넘침 없음 및 콘솔 오류 0",
+      "actual": {
+        "width": 390,
+        "errors": []
+      },
+      "pass": true
+    }
+  ]
+}
