@@ -1,0 +1,773 @@
+{
+  "checks": [
+    {
+      "test": "해석해 t=0",
+      "expected": {
+        "x": 0,
+        "y": 1.5,
+        "vx": 12,
+        "vy": 12
+      },
+      "actual": {
+        "x": 0,
+        "y": 1.5,
+        "vx": 12,
+        "vy": 12
+      },
+      "pass": true
+    },
+    {
+      "test": "해석해 종단 속도",
+      "expected": "종단 속도에서 일정한 속도",
+      "actual": {
+        "x": -12,
+        "y": -87.68181818181819,
+        "vx": -6,
+        "vy": -44.59090909090909
+      },
+      "pass": true
+    },
+    {
+      "test": "모서리 최초 접촉",
+      "expected": "(4−0.38)/10",
+      "actual": {
+        "f": 0.362,
+        "nx": -1,
+        "ny": 0,
+        "depth": 0
+      },
+      "pass": true
+    },
+    {
+      "test": "euler 고속 선분",
+      "expected": "얇은 돌 관통 방지 및 1회 반사",
+      "actual": [
+        {
+          "id": "test",
+          "material": "stone",
+          "x": 4.62,
+          "y": 2.649983619969945,
+          "time": 0.00020036734012355962,
+          "type": "bounce"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "test": "euler 겹침 분리",
+      "expected": "왼쪽 면 바깥으로 분리",
+      "actual": 4.605682944444445,
+      "pass": true
+    },
+    {
+      "test": "euler 충돌 후 정지",
+      "expected": "stopped",
+      "actual": "stopped",
+      "pass": true
+    },
+    {
+      "test": "euler 화면 이탈",
+      "expected": "out",
+      "actual": "out",
+      "pass": true
+    },
+    {
+      "test": "euler 시간 제한",
+      "expected": "timeout",
+      "actual": "timeout",
+      "pass": true
+    },
+    {
+      "test": "midpoint 고속 선분",
+      "expected": "얇은 돌 관통 방지 및 1회 반사",
+      "actual": [
+        {
+          "id": "test",
+          "material": "stone",
+          "x": 4.62,
+          "y": 2.6499918174993744,
+          "time": 0.00020018350154308096,
+          "type": "bounce"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "test": "midpoint 겹침 분리",
+      "expected": "왼쪽 면 바깥으로 분리",
+      "actual": 4.605669805555556,
+      "pass": true
+    },
+    {
+      "test": "midpoint 충돌 후 정지",
+      "expected": "stopped",
+      "actual": "stopped",
+      "pass": true
+    },
+    {
+      "test": "midpoint 화면 이탈",
+      "expected": "out",
+      "actual": "out",
+      "pass": true
+    },
+    {
+      "test": "midpoint 시간 제한",
+      "expected": "timeout",
+      "actual": "timeout",
+      "pass": true
+    },
+    {
+      "test": "상공 바람 경계",
+      "expected": [
+        [
+          9,
+          2.2
+        ],
+        [
+          9,
+          2.2
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "actual": [
+        [
+          9,
+          2.2
+        ],
+        [
+          9,
+          2.2
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "test": "무저항 기준 커밋 회귀",
+      "expected": "120 Hz 0.08175 m, 기준 오차 3개 일치",
+      "actual": [
+        0.3269999999999964,
+        0.16350000000003906,
+        0.08174999999999333
+      ],
+      "pass": true
+    },
+    {
+      "test": "일정풍 120 Hz 방법 비교",
+      "expected": "중점법 최대 오차 < 오일러 최대 오차",
+      "actual": [
+        0.10609594665542671,
+        0.0000429084800630796
+      ],
+      "pass": true
+    },
+    {
+      "test": "euler / 첫 배달",
+      "expected": "100회 배달 성공 및 전체 기록 일치",
+      "actual": {
+        "reason": "success",
+        "x": 21.8,
+        "y": 1.8611514026203257,
+        "vx": 8.885690552381465,
+        "vy": -7.890828773694984,
+        "time": 1.6293705534588885,
+        "ticks": 196,
+        "peak": 5.4967805108126075,
+        "inZone": false,
+        "removed": []
+      },
+      "pass": true
+    },
+    {
+      "test": "기준 커밋 회귀 / 첫 배달",
+      "expected": "성공·파괴·바람 경로 동일, 종점 변화 < 0.01 m",
+      "actual": {
+        "endpointChange": 0
+      },
+      "pass": true
+    },
+    {
+      "test": "euler 첫 시도 / 첫 배달",
+      "expected": "착지 후 입력 수정 시 배달",
+      "actual": {
+        "reason": "landed",
+        "x": 17.750414886713504,
+        "y": 0.38,
+        "vx": 7.234091321440668,
+        "vy": -8.372786327036795,
+        "time": 1.5498684164888745,
+        "ticks": 186,
+        "peak": 4.505759572480944,
+        "inZone": false,
+        "removed": []
+      },
+      "pass": true
+    },
+    {
+      "test": "euler / 맞바람 보정",
+      "expected": "100회 배달 성공 및 전체 기록 일치",
+      "actual": {
+        "reason": "success",
+        "x": 22.434149399387632,
+        "y": 2.5,
+        "vx": 7.785351040157096,
+        "vy": -7.815864990121717,
+        "time": 1.688294975169346,
+        "ticks": 203,
+        "peak": 6.062541901031906,
+        "inZone": false,
+        "removed": []
+      },
+      "pass": true
+    },
+    {
+      "test": "기준 커밋 회귀 / 맞바람 보정",
+      "expected": "성공·파괴·바람 경로 동일, 종점 변화 < 0.01 m",
+      "actual": {
+        "endpointChange": 3.552713678800501e-15
+      },
+      "pass": true
+    },
+    {
+      "test": "euler 첫 시도 / 맞바람 보정",
+      "expected": "착지 후 입력 수정 시 배달",
+      "actual": {
+        "reason": "landed",
+        "x": 21.404159388757545,
+        "y": 0.38,
+        "vx": 6.590726027222733,
+        "vy": -9.25504098383383,
+        "time": 1.8013954732342932,
+        "ticks": 217,
+        "peak": 5.4967805108126075,
+        "inZone": false,
+        "removed": []
+      },
+      "pass": true
+    },
+    {
+      "test": "euler / 상자 돌파",
+      "expected": "100회 배달 성공 및 전체 기록 일치",
+      "actual": {
+        "reason": "success",
+        "x": 25.3,
+        "y": 2.811603669685338,
+        "vx": 13.218973031773317,
+        "vy": -5.887972521691375,
+        "time": 1.262928312356209,
+        "ticks": 152,
+        "peak": 4.774279074923811,
+        "inZone": false,
+        "removed": [
+          "E"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "test": "기준 커밋 회귀 / 상자 돌파",
+      "expected": "성공·파괴·바람 경로 동일, 종점 변화 < 0.01 m",
+      "actual": {
+        "endpointChange": 0.00631393265442215
+      },
+      "pass": true
+    },
+    {
+      "test": "euler / 상공 바람길",
+      "expected": "100회 배달 성공 및 전체 기록 일치",
+      "actual": {
+        "reason": "success",
+        "x": 26.24064417154155,
+        "y": 3.5999999999999996,
+        "vx": 9.395785458114153,
+        "vy": -9.022027004755694,
+        "time": 2.16212994011535,
+        "ticks": 260,
+        "peak": 8.635556981456375,
+        "inZone": true,
+        "removed": []
+      },
+      "pass": true
+    },
+    {
+      "test": "기준 커밋 회귀 / 상공 바람길",
+      "expected": "성공·파괴·바람 경로 동일, 종점 변화 < 0.01 m",
+      "actual": {
+        "endpointChange": 0
+      },
+      "pass": true
+    },
+    {
+      "test": "midpoint / 첫 배달",
+      "expected": "100회 배달 성공 및 전체 기록 일치",
+      "actual": {
+        "reason": "success",
+        "x": 21.8,
+        "y": 1.9547600928195934,
+        "vx": 8.89271847780941,
+        "vy": -7.8618017187745854,
+        "time": 1.6272712760028432,
+        "ticks": 196,
+        "peak": 5.53235629381397,
+        "inZone": false,
+        "removed": []
+      },
+      "pass": true
+    },
+    {
+      "test": "midpoint 첫 시도 / 첫 배달",
+      "expected": "착지 후 입력 수정 시 배달",
+      "actual": {
+        "reason": "landed",
+        "x": 17.825961799643206,
+        "y": 0.38,
+        "vx": 7.222865532724185,
+        "vy": -8.428989238472322,
+        "time": 1.5583506914319407,
+        "ticks": 188,
+        "peak": 4.5338546966384925,
+        "inZone": false,
+        "removed": []
+      },
+      "pass": true
+    },
+    {
+      "test": "midpoint / 맞바람 보정",
+      "expected": "100회 배달 성공 및 전체 기록 일치",
+      "actual": {
+        "reason": "success",
+        "x": 22.544779599913028,
+        "y": 2.5,
+        "vx": 7.758760998526466,
+        "vy": -7.886798980178246,
+        "time": 1.6986196026318066,
+        "ticks": 204,
+        "peak": 6.101986475247601,
+        "inZone": false,
+        "removed": []
+      },
+      "pass": true
+    },
+    {
+      "test": "midpoint 첫 시도 / 맞바람 보정",
+      "expected": "착지 후 입력 수정 시 배달",
+      "actual": {
+        "reason": "landed",
+        "x": 21.494629907925745,
+        "y": 0.38,
+        "vx": 6.569979883618687,
+        "vy": -9.31326502846303,
+        "time": 1.8105445901254682,
+        "ticks": 218,
+        "peak": 5.53235629381397,
+        "inZone": false,
+        "removed": []
+      },
+      "pass": true
+    },
+    {
+      "test": "midpoint / 상자 돌파",
+      "expected": "100회 배달 성공 및 전체 기록 일치",
+      "actual": {
+        "reason": "success",
+        "x": 25.3,
+        "y": 2.878413740196838,
+        "vx": 13.227612578278528,
+        "vy": -5.8655577100056195,
+        "time": 1.261313113260134,
+        "ticks": 152,
+        "peak": 4.802732846735538,
+        "inZone": false,
+        "removed": [
+          "E"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "test": "midpoint / 상공 바람길",
+      "expected": "100회 배달 성공 및 전체 기록 일치",
+      "actual": {
+        "reason": "success",
+        "x": 26.363820689160956,
+        "y": 3.5999999999999996,
+        "vx": 9.38791162384369,
+        "vy": -9.094881094156799,
+        "time": 2.1738374798688453,
+        "ticks": 261,
+        "peak": 8.6897468893057,
+        "inZone": true,
+        "removed": []
+      },
+      "pass": true
+    },
+    {
+      "test": "도전 재현·성공",
+      "expected": "16코드와 해답 10회씩 일치",
+      "actual": 16,
+      "pass": true
+    },
+    {
+      "test": "도전 복구 분기",
+      "expected": "5개 후보 실패 후 검증한 무풍 스테이지",
+      "actual": "W1-M-0000000",
+      "pass": true
+    },
+    {
+      "test": "WAV 헤더·PCM",
+      "expected": "RIFF/WAVE, PCM 1, mono 44100 Hz, 16비트 14112 샘플",
+      "actual": {
+        "bytes": 28268,
+        "channels": 1,
+        "rate": 44100
+      },
+      "pass": true
+    }
+  ],
+  "challenges": [
+    {
+      "code": "W1-E-0000000",
+      "stage": 1,
+      "wind": 1,
+      "zone": null,
+      "settings": {
+        "method": "euler",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 17.5,
+        "success": true
+      },
+      "checked": 35,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-E-0000001",
+      "stage": 1,
+      "wind": -8,
+      "zone": null,
+      "settings": {
+        "method": "euler",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 18.5,
+        "success": true
+      },
+      "checked": 39,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-E-00015OG",
+      "stage": 2,
+      "wind": 1.5,
+      "zone": null,
+      "settings": {
+        "method": "euler",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 14.5,
+        "success": true
+      },
+      "checked": 23,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-E-0002A68",
+      "stage": 3,
+      "wind": -8,
+      "zone": {
+        "x": 9,
+        "y": 5.2,
+        "w": 16,
+        "h": 14,
+        "wx": 9.5,
+        "wy": 1.75
+      },
+      "settings": {
+        "method": "euler",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 16,
+        "speed": 22.75,
+        "success": true
+      },
+      "checked": 113,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-E-000JKVD",
+      "stage": 2,
+      "wind": -6.5,
+      "zone": null,
+      "settings": {
+        "method": "euler",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 15.25,
+        "success": true
+      },
+      "checked": 26,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-E-02B7USN",
+      "stage": 3,
+      "wind": 1,
+      "zone": {
+        "x": 9,
+        "y": 5.2,
+        "w": 16,
+        "h": 14,
+        "wx": 10.5,
+        "wy": 2
+      },
+      "settings": {
+        "method": "euler",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 23,
+        "success": true
+      },
+      "checked": 57,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-E-0WAD9ER",
+      "stage": 3,
+      "wind": -3.5,
+      "zone": {
+        "x": 9,
+        "y": 5.2,
+        "w": 16,
+        "h": 14,
+        "wx": 11,
+        "wy": 1.5
+      },
+      "settings": {
+        "method": "euler",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 16,
+        "speed": 22.25,
+        "success": true
+      },
+      "checked": 111,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-E-1Z141Z3",
+      "stage": 1,
+      "wind": 8,
+      "zone": null,
+      "settings": {
+        "method": "euler",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 17,
+        "success": true
+      },
+      "checked": 33,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-M-0000000",
+      "stage": 1,
+      "wind": 1,
+      "zone": null,
+      "settings": {
+        "method": "midpoint",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 17.5,
+        "success": true
+      },
+      "checked": 35,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-M-0000001",
+      "stage": 1,
+      "wind": -8,
+      "zone": null,
+      "settings": {
+        "method": "midpoint",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 18.25,
+        "success": true
+      },
+      "checked": 38,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-M-00015OG",
+      "stage": 2,
+      "wind": 1.5,
+      "zone": null,
+      "settings": {
+        "method": "midpoint",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 14.5,
+        "success": true
+      },
+      "checked": 23,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-M-0002A68",
+      "stage": 3,
+      "wind": -8,
+      "zone": {
+        "x": 9,
+        "y": 5.2,
+        "w": 16,
+        "h": 14,
+        "wx": 9.5,
+        "wy": 1.75
+      },
+      "settings": {
+        "method": "midpoint",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 16,
+        "speed": 22.75,
+        "success": true
+      },
+      "checked": 113,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-M-000JKVD",
+      "stage": 2,
+      "wind": -6.5,
+      "zone": null,
+      "settings": {
+        "method": "midpoint",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 15.25,
+        "success": true
+      },
+      "checked": 26,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-M-02B7USN",
+      "stage": 3,
+      "wind": 1,
+      "zone": {
+        "x": 9,
+        "y": 5.2,
+        "w": 16,
+        "h": 14,
+        "wx": 10.5,
+        "wy": 2
+      },
+      "settings": {
+        "method": "midpoint",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 23,
+        "success": true
+      },
+      "checked": 57,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-M-0WAD9ER",
+      "stage": 3,
+      "wind": -3.5,
+      "zone": {
+        "x": 9,
+        "y": 5.2,
+        "w": 16,
+        "h": 14,
+        "wx": 11,
+        "wy": 1.5
+      },
+      "settings": {
+        "method": "midpoint",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 16,
+        "speed": 22.25,
+        "success": true
+      },
+      "checked": 111,
+      "candidates": 1,
+      "fallback": false
+    },
+    {
+      "code": "W1-M-1Z141Z3",
+      "stage": 1,
+      "wind": 8,
+      "zone": null,
+      "settings": {
+        "method": "midpoint",
+        "dt": 0.008333333333333333
+      },
+      "solution": {
+        "angle": 14,
+        "speed": 16.75,
+        "success": true
+      },
+      "checked": 32,
+      "candidates": 1,
+      "fallback": false
+    }
+  ]
+}

@@ -12,7 +12,7 @@
   const bestChallenges = new Map();
   const aimStep = 0.25;
   const minLaunchSpeed = 1;
-  const pickRadius = 35;
+  const pickRadius = 43;
   const keyboardDefault = { angle: 32, speed: 13 };
   const burstTime = 7;
   let section = 'home';

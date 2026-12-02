@@ -27,11 +27,13 @@ plt.rcParams.update({
 })
 
 
-def read_groups(name, key):
+def read_groups(name, *keys):
     groups = defaultdict(list)
     with (ROOT / name).open(encoding="utf-8-sig", newline="") as file:
         for row in csv.DictReader(file):
-            groups[float(row[key])].append({column: float(value) for column, value in row.items()})
+            parsed = {column: value if column == "method" else float(value) for column, value in row.items()}
+            key = tuple(parsed[field] for field in keys)
+            groups[key[0] if len(key) == 1 else key].append(parsed)
     return groups
 
 
@@ -70,13 +72,33 @@ def plot_a():
 
 
 def plot_b():
-    winds = read_groups("experiment_B.csv", "wx")
+    curves = read_groups("experiment_B.csv", "method", "hz")
+    fig, (traj, error) = plt.subplots(2, 1, figsize=(8.8, 6.5), layout="constrained")
+    for method, label, color in [("euler", "Semi-implicit Euler", COLORS[0]), ("midpoint", "Midpoint RK2", COLORS[1])]:
+        at120 = curves[method, 120]
+        traj.plot(values(at120, "x"), values(at120, "y"), label=label, color=color, linewidth=2)
+        for hz, style in [(30, ":"), (60, "--"), (120, "-")]:
+            rows = curves[method, hz][1:]
+            error.semilogy(values(rows, "t"), values(rows, "error"),
+                           color=color, linestyle=style, label=f"{label}, {hz} Hz")
+    reference = curves["euler", 120]
+    traj.plot(values(reference, "theory_x"), values(reference, "theory_y"),
+              color=INK, linestyle="--", label="Analytical", linewidth=1.4)
+    setup(traj, "B  |  Constant wind and linear drag (120 Hz)", "Horizontal position x (m)", "Height y (m)")
+    setup(error, "Error by method and time step", "Time (s)", "Position error (m, logarithmic scale)")
+    traj.legend(loc="lower center", frameon=False, ncol=3)
+    error.legend(loc="lower right", frameon=False, ncol=2, fontsize=8)
+    save(fig, "integrator_comparison.png")
+
+
+def plot_wind():
+    winds = read_groups("wind_distances.csv", "wx")
     fig, ax = plt.subplots(figsize=(8.8, 4.4), layout="constrained")
     for (wind, rows), color in zip(sorted(winds.items()), COLORS):
         ax.plot(values(rows, "x"), values(rows, "y"), color=color,
                 label=f"wx = {wind:+g} m/s,  x = {rows[-1]['x']:.2f} m", linewidth=2.4)
         ax.scatter(rows[-1]["x"], rows[-1]["y"], color=color, s=25, zorder=3)
-    setup(ax, "B  |  Three horizontal winds, one launch", "Horizontal position x (m)", "Height y (m)")
+    setup(ax, "Three horizontal winds, one launch", "Horizontal position x (m)", "Height y (m)")
     ax.legend(loc="upper right", frameon=True, facecolor=PAPER, edgecolor=GRID)
     save(fig, "wind_trajectories.png")
 
@@ -102,4 +124,5 @@ def plot_wave():
 if __name__ == "__main__":
     plot_a()
     plot_b()
+    plot_wind()
     plot_wave()

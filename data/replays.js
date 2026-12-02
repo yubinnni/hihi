@@ -4,5 +4,5 @@ const Replays = [
   {stage:2,name:'맞바람 보정',angle:32,speed:16.5,fail:{angle:32,speed:15}},
   {stage:3,name:'상자 돌파',angle:18,speed:22.5},
   {stage:3,name:'상공 바람길',angle:46,speed:16.25}
-];
+].map(input => ({ ...input, method: 'euler', dt: 1 / 120 }));
 if (typeof module !== 'undefined') module.exports = Replays;

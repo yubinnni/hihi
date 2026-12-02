@@ -1,0 +1,82 @@
+{
+  "commit": "553fc90f9571410a2bb5c8606f6fb7d8cb8e483c",
+  "maxErrors": [
+    {
+      "hz": 30,
+      "maxError": 0.3269999999999964
+    },
+    {
+      "hz": 60,
+      "maxError": 0.16350000000003906
+    },
+    {
+      "hz": 120,
+      "maxError": 0.08174999999999333
+    }
+  ],
+  "wind": [
+    {
+      "wx": -6,
+      "range": 19.07657609857668,
+      "time": 2.389510918995678
+    },
+    {
+      "wx": 0,
+      "range": 22.275761075033813,
+      "time": 2.389510918995678
+    },
+    {
+      "wx": 6,
+      "range": 25.474946051491003,
+      "time": 2.389510918995678
+    }
+  ],
+  "replays": [
+    {
+      "stage": 1,
+      "name": "첫 배달",
+      "angle": 32,
+      "speed": 15,
+      "x": 21.8,
+      "y": 1.8611514026203257,
+      "reason": "success",
+      "removed": [],
+      "inZone": false
+    },
+    {
+      "stage": 2,
+      "name": "맞바람 보정",
+      "angle": 32,
+      "speed": 16.5,
+      "x": 22.434149399387636,
+      "y": 2.5,
+      "reason": "success",
+      "removed": [],
+      "inZone": false
+    },
+    {
+      "stage": 3,
+      "name": "상자 돌파",
+      "angle": 18,
+      "speed": 22.5,
+      "x": 25.3,
+      "y": 2.8179176023397603,
+      "reason": "success",
+      "removed": [
+        "E"
+      ],
+      "inZone": false
+    },
+    {
+      "stage": 3,
+      "name": "상공 바람길",
+      "angle": 46,
+      "speed": 16.25,
+      "x": 26.24064417154155,
+      "y": 3.5999999999999996,
+      "reason": "success",
+      "removed": [],
+      "inZone": true
+    }
+  ]
+}

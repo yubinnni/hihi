@@ -1,7 +1,7 @@
-results/
 slides/
 video/
 etc/
 *.pdf
 __pycache__/
 node_modules/
+*.zip
