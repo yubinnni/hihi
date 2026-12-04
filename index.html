@@ -25,7 +25,9 @@
           <div class="intro">
             <span class="kicker">VILLAGE AIR MAIL</span>
             <h1>우사기의 배달 대소동<span>치이카와 마을편</span></h1>
-            <p>바람을 읽고, 새총을 당겨요.<br />새총으로 구조물을 무너뜨리고 꾸러미를 모두 모으세요.</p>
+            <p>
+              바람을 읽고, 새총을 당겨요.<br />새총으로 구조물을 무너뜨리고 꾸러미를 모두 모으세요.
+            </p>
             <button id="startBtn" class="primary">✉　배달 시작</button>
           </div>
           <div class="picture">
@@ -79,7 +81,10 @@
             <p class="kicker" id="stageNum"></p>
             <h2 id="stageTitle"></h2>
           </div>
-          <div class="pills"><span id="goals"></span><span id="best" hidden></span><span id="attempts"></span><span id="score"></span></div>
+          <div class="pills">
+            <span id="goals"></span><span id="best" hidden></span><span id="attempts"></span
+            ><span id="score"></span>
+          </div>
         </div>
         <div class="field">
           <canvas
@@ -102,34 +107,38 @@
             </div>
           </div>
         </div>
-        <details class="analysis-panel" id="analysis"><summary>발사 비교 · 물리 분석</summary><div class="shot-panel" aria-label="발사 비교">
-          <div class="shot-setting">
-            <label for="method">적분법</label>
-            <select id="method">
-              <option value="euler">반암시적 오일러</option>
-              <option value="midpoint">중점법 (RK2)</option>
-            </select>
+        <details class="analysis-panel" id="analysis">
+          <summary>발사 비교 · 물리 분석</summary>
+          <div class="shot-panel" aria-label="발사 비교">
+            <div class="shot-setting">
+              <label for="method">적분법</label>
+              <select id="method">
+                <option value="euler">반암시적 오일러</option>
+                <option value="midpoint">중점법 (RK2)</option>
+              </select>
+            </div>
+            <div class="shot-details">
+              <p id="challengePlaying" hidden></p>
+              <p id="wind"></p>
+              <p id="lastShot" hidden></p>
+              <p id="shotOutcome" hidden></p>
+              <p id="currentAim">우사기를 당기면 현재 각도와 속도가 표시돼요.</p>
+              <p id="aimDifference" hidden></p>
+            </div>
           </div>
-          <div class="shot-details">
-            <p id="challengePlaying" hidden></p>
-            <p id="wind"></p>
-            <p id="lastShot" hidden></p>
-            <p id="shotOutcome" hidden></p>
-            <p id="currentAim">우사기를 당기면 현재 각도와 속도가 표시돼요.</p>
-            <p id="aimDifference" hidden></p>
-          </div>
-        </div>
         </details>
-      <div class="gamebar">
+        <div class="gamebar">
           <p id="status" role="status"></p>
           <div class="controls">
             <label><input id="trail" type="checkbox" checked /> 지난 궤적</label
-            ><button id="dash" class="dash" disabled>⚡ 돌진 대기</button><button id="demo">시범 발사</button><button id="restart">처음부터</button>
+            ><button id="dash" class="dash" disabled>⚡ 돌진 대기</button
+            ><button id="demo">시범 발사</button
+            ><button id="restart" aria-keyshortcuts="R">처음부터</button>
           </div>
         </div>
         <p class="help">
-          우사기를 뒤로 당겨 발사하세요. 공중에서 클릭 또는 Space로 한 번 돌진합니다. 방향키로 각도와 속도를 조절하고 Space로 발사할 수도
-          있어요.
+          우사기를 당겨 발사 · 공중에서 클릭 또는 Space로 돌진 · R로 재시작. 방향키로 각도와 속도를
+          조절하고 Space로 발사할 수도 있어요.
         </p>
       </section>
       <section id="lab" hidden>

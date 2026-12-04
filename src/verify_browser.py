@@ -1,4 +1,4 @@
-"""[과제 목적] 새 폴더에서 파일을 열고 실제 포인터·다운로드를 검증한다."""
+"""[과제 목적] 새 폴더의 실제 Chromium에서 조작, 재생, 다운로드를 검증한다."""
 import argparse
 import csv
 import hashlib
@@ -7,296 +7,313 @@ import math
 from pathlib import Path
 import platform
 import shutil
+from statistics import median
 from urllib.parse import unquote, urlparse
 import wave
 
 from playwright.sync_api import Error, expect, sync_playwright
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--root", default=Path(__file__).resolve().parents[1], type=Path)
+parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
 parser.add_argument("--out", type=Path)
 parser.add_argument("--browser", default=shutil.which("chromium"))
 args = parser.parse_args()
 root = args.root.resolve()
 out = (args.out or root / "results").resolve()
 out.mkdir(parents=True, exist_ok=True)
-origin = "http://localhost/index.html"
 evidence = []
 
 
-def record(test, expected, actual):
-    evidence.append({"test": test, "expected": expected, "actual": actual, "pass": True})
-    print(test, flush=True)
+def check(label, **actual):
+    evidence.append({"test": label, "pass": True, "actual": actual})
+    print(label, flush=True)
 
 
-def wait_status(text):
-    expect(page.locator("#status")).to_contain_text(text, timeout=15000)
-
-
-def wait_result(text):
-    expect(page.locator("#resultTitle")).to_have_text(text, timeout=15000)
-
-
-def aim(angle, speed):
-    box = page.locator("#world").bounding_box()
-    scale = box["width"] / 1080
-    x = box["x"] + 140.8 * scale
-    y = box["y"] + 313.2 * scale
-    pull = 98 * speed / 23 * scale
-    page.mouse.move(x, y)
-    page.mouse.down()
-    page.mouse.move(x - math.cos(math.radians(angle)) * pull,
-                    y + math.sin(math.radians(angle)) * pull, steps=9)
-    page.evaluate("() => new Promise(requestAnimationFrame)")
-
-
-def shoot(angle, speed):
-    aim(angle, speed)
-    page.mouse.up()
-
-
-def select(stage):
-    page.locator("[data-nav=map]").click()
-    page.locator(".route").nth(stage - 1).click()
-
-
-def local_assets(route):
+def route_local(route):
     path = root / unquote(urlparse(route.request.url).path.lstrip("/"))
-    if path.is_file() and path.is_relative_to(root):
-        route.fulfill(path=path)
-    else:
-        route.abort()
+    route.fulfill(path=path) if path.is_file() and path.is_relative_to(root) else route.abort()
 
 
 def csv_difference(expected, downloaded):
     with expected.open(newline="", encoding="utf-8") as left, downloaded.open(newline="", encoding="utf-8") as right:
-        expected_rows = csv.DictReader(left)
-        actual_rows = csv.DictReader(right)
-        assert expected_rows.fieldnames == actual_rows.fieldnames
-        max_difference = 0.0
-        for want, got in zip(expected_rows, actual_rows, strict=True):
+        rows, actual = csv.DictReader(left), csv.DictReader(right)
+        assert rows.fieldnames == actual.fieldnames
+        worst = 0.0
+        for want, got in zip(rows, actual, strict=True):
             for field in want:
                 if field == "method":
                     assert want[field] == got[field]
                 else:
-                    max_difference = max(max_difference, abs(float(want[field]) - float(got[field])))
-        assert max_difference <= 1e-12, max_difference
-        return max_difference
+                    worst = max(worst, abs(float(want[field]) - float(got[field])))
+        assert worst <= 1e-12, worst
+        return worst
+
+
+def aim(angle, speed):
+    canvas = page.locator("#world")
+    # 앱이 실제 포인터 조준에서 사용한 카메라를 읽어 독립적으로 화면 좌표를 계산한다.
+    view = canvas.evaluate("""c => ({
+        center:Number(c.dataset.cameraCenter), scale:Number(c.dataset.cameraScale)
+      })""")
+    box = canvas.bounding_box()
+    factor = box["width"] / 1100
+    x = box["x"] + (550 + (3.5 - view["center"]) * view["scale"]) * factor
+    y = box["y"] + (350 - 1.52 * view["scale"]) * factor
+    pull = (94 / 35) * (speed / 23) * view["scale"] * factor
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x - math.cos(math.radians(angle)) * pull,
+                    y + math.sin(math.radians(angle)) * pull, steps=8)
+
+
+def shoot(angle, speed):
+    aim(angle, speed)
+    expected = f"{angle}° · {min(speed,23):.2f} m/s"
+    if page.locator("#analysis").get_attribute("open") is None:
+        expect(page.locator("#status")).to_contain_text(expected)
+    else:
+        expect(page.locator("#currentAim")).to_contain_text(expected)
+    page.mouse.up()
+
+
+def won(score=None):
+    expect(page.locator("#result")).to_be_visible(timeout=22000)
+    expect(page.locator("#resultTitle")).to_have_text("배달 완료!", timeout=18000)
+    if score is not None:
+        expect(page.locator("#score")).to_have_text(f"{score}점")
+
+
+def start(stage):
+    page.locator("[data-nav=map]").click()
+    page.locator(".route").nth(stage - 1).click()
+    expect(page.locator("#stageNum")).to_contain_text("STAGE " + str(stage))
+    page.wait_for_function("Number(document.querySelector('#world').dataset.cameraScale)>0")
+
+
+def after_shot():
+    expect(page.locator("#demo")).to_be_enabled(timeout=14000)
 
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=args.browser)
-    ctx = browser.new_context(viewport={"width": 1280, "height": 820}, accept_downloads=True)
-    page = ctx.new_page()
-    error = None
+    context = browser.new_context(viewport={"width": 1280, "height": 820}, accept_downloads=True)
+    page = context.new_page()
+    errors = []
+    file_error = None
+    mode = "file://"
     try:
         page.goto((root / "index.html").as_uri())
         expect(page.locator("#startBtn")).to_be_visible()
-        mode = "file://"
     except Error as exc:
         if "ERR_BLOCKED_BY_ADMINISTRATOR" not in str(exc):
             raise
-        error = "ERR_BLOCKED_BY_ADMINISTRATOR"
-        ctx.close()
-        ctx = browser.new_context(viewport={"width": 1280, "height": 820}, accept_downloads=True, offline=True)
-        ctx.route("http://localhost/**", local_assets)
-        page = ctx.new_page()
-        page.goto(origin)
-        mode = "Playwright 오프라인 URL: 압축 해제본 파일 직접 응답"
-    errors = []
-    cover = page.locator(".picture img")
-    cover.evaluate("image => image.decode()")
-    page.on("pageerror", lambda exc: errors.append(str(exc)))
+        file_error = "ERR_BLOCKED_BY_ADMINISTRATOR"
+        context.close()
+        context = browser.new_context(viewport={"width":1280,"height":820}, accept_downloads=True, offline=True)
+        context.route("http://localhost/**", route_local)
+        page = context.new_page()
+        page.goto("http://localhost/index.html")
+        mode = "Chromium 오프라인: 압축 해제본 파일을 로컬 테스트 출처에 매핑"
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    failed = []
+    page.on("requestfailed", lambda r: failed.append(r.url))
     page.reload()
-    expect(page.locator("#startBtn")).to_be_visible()
-    loaded = page.evaluate("""async () => {
-      const sprite = new Image();
-      sprite.src = 'assets/usagi.png';
-      await sprite.decode();
-      return [sprite.naturalWidth, sprite.naturalHeight];
+    assets = page.evaluate("""async () => {
+      const files=['assets/meadow.webp','assets/usagi.png','assets/references/chiikawa-shop.png'];
+      return await Promise.all(files.map(async file=>{
+        const image=new Image(); image.src=file; await image.decode();
+        return image.naturalWidth;
+      }));
     }""")
-    assert loaded[1] > loaded[0] > 32
-    record("이미지 로드", "투명 우사기와 첫 화면 로드", {"sprite": loaded, "mode": mode})
+    assert min(assets) > 30
+    assert page.locator(".route").count() == 6
+    check("시작 화면, 로컬 이미지, 6개 스테이지 표시", imageWidths=assets)
 
     page.locator("#startBtn").click()
-    shoot(32, 12)
-    wait_status("각도나 세기")
-    expect(page.locator("#lastShot")).to_contain_text("32° · 12.00 m/s")
-    expect(page.locator("#shotOutcome")).to_contain_text("착지 · x 17.75 m")
-    page.locator("#trail").uncheck()
-    page.locator("#trail").check()
-    aim(32, 15)
-    expect(page.locator("#currentAim")).to_contain_text("32° · 15.00 m/s")
-    expect(page.locator("#aimDifference")).to_have_text("각도 동일 · 속도 +3.00 m/s")
+    page.wait_for_function("Number(document.querySelector('#world').dataset.cameraScale)>0")
+    shoot(-17,10)
+    after_shot()
+    expect(page.locator("#attempts")).to_have_text("발사 2회")
+    expect(page.locator("#goals")).to_have_text("꾸러미 0 / 2")
+    page.locator("#analysis summary").click()
+    aim(10,17)
+    expect(page.locator("#lastShot")).to_contain_text("-17° · 10.00 m/s")
+    expect(page.locator("#aimDifference")).to_have_text("각도 +27° · 속도 +7.00 m/s")
     page.screenshot(path=out / "aim_comparison.png")
-    page.locator("#world").dispatch_event("pointercancel", {"pointerId": 1})
+    page.locator("#world").dispatch_event("pointercancel", {"pointerId":1})
     page.mouse.up()
     expect(page.locator("#aimDifference")).to_be_hidden()
-    expect(page.locator("#lastShot")).to_contain_text("12.00 m/s")
-    expect(page.locator("#attempts")).to_contain_text("2 / 3")
-    shoot(32, 15)
-    wait_result("편지가 도착했어요!")
-    expect(page.locator("#resultStars")).to_have_text("★★☆")
-    record("실패 → 입력 비교 → 성공", "32°/12.00 착지, 32°/15.00 성공, 중간 취소는 미차감",
-           {"previous": 12, "corrected": 15, "difference": 3, "stars": 2})
+    expect(page.locator("#attempts")).to_have_text("발사 2회")
+    page.locator("#analysis summary").click()
+    shoot(10,17)
+    expect(page.locator("#status")).to_contain_text("움직임을 기다리는 중", timeout=7000)
+    expect(page.locator("#goals")).to_have_text("꾸러미 1 / 2", timeout=9000)
+    page.screenshot(path=out / "chaos_first_chain.png")
+    won(305)
+    check("1단계 첫 실패 뒤 마우스 조정과 판자·공 연쇄 성공", first=[-17,10], second=[10,17], score=305)
+
     page.locator("#advance").click()
-    expect(page.locator("#stageTitle")).to_have_text("맞바람 골목")
-    shoot(32, 15)
-    wait_status("각도나 세기")
-    shoot(32, 16.5)
-    wait_result("편지가 도착했어요!")
-    page.locator("#advance").click()
-    expect(page.locator("#stageTitle")).to_have_text("바람길 우체국")
-    shoot(18, 22.5)
-    wait_result("편지가 도착했어요!")
-    expect(page.locator("#shotOutcome")).to_contain_text("상자 E 파괴 → 배달 성공")
-    page.locator("#retryResult").click()
-    page.locator("#method").select_option("midpoint")
-    shoot(46, 16.25)
-    wait_result("편지가 도착했어요!")
-    expect(page.locator("#shotOutcome")).to_contain_text("배달 성공")
-    record("세 단계와 3단계 두 공략", "2단계 보정, 3단계 상자·상공, 중점법 성공", "마우스와 적분법 선택으로 확인")
-    page.reload()
-    expect(page.locator("#progress")).to_contain_text("7 / 9")
-
-    select(1)
-    page.locator("#method").select_option("euler")
-    for i in range(3):
-        shoot(32, 12)
-        if i < 2:
-            wait_status("각도나 세기")
-    wait_result("편지가 돌아왔어요")
-    page.locator("#retryResult").click()
-    expect(page.locator("#attempts")).to_contain_text("3 / 3")
-    expect(page.locator("#lastShot")).to_be_hidden()
-    aim(32, 40)
-    expect(page.locator("#currentAim")).to_contain_text("23.00 m/s")
-    page.mouse.move(5, 710)
-    page.mouse.up()
-    expect(page.locator("#attempts")).to_contain_text("2 / 3")
-    page.locator("#restart").click()
-    expect(page.locator("#attempts")).to_contain_text("3 / 3")
-    record("포인터 한계와 3회 실패", "최대 23 m/s, 캔버스 밖 릴리스, 초기화", "제한·차감·궤적 초기화 확인")
-
-    shoot(14, 14)
-    wait_status("각도나 세기")
-    expect(page.locator("#shotOutcome")).to_contain_text("상자 A 파괴 → 착지")
-
-    def block_pixel():
-        return page.locator("#world").evaluate(
-            "c => Array.from(c.getContext('2d').getImageData(445,355,1,1).data)")
-    after = block_pixel()
+    expect(page.locator("#stageNum")).to_contain_text("STAGE 2")
+    shoot(4,18.5)
+    after_shot()
+    expect(page.locator("#goals")).to_have_text("꾸러미 1 / 2")
+    expect(page.locator("#score")).to_have_text("100점")
     page.locator("#demo").click()
-    wait_result("시범 배달 성공")
+    expect(page.locator("#result")).to_be_visible(timeout=16000)
+    expect(page.locator("#resultLabel")).to_have_text("DEMO")
     page.locator("#advance").click()
-    expect(page.locator("#attempts")).to_contain_text("2 / 3")
-    expect(page.locator("#lastShot")).to_contain_text("14° · 14.00 m/s")
-    assert block_pixel() == after
-    page.locator("#restart").click()
-    page.wait_for_timeout(120)
-    assert block_pixel() != after
-    record("상자 상태와 시범 복귀", "상자·편지·발사 기록 보존 후 재시작에서 복구", "파괴 후 픽셀 비교 및 기록 일치")
+    expect(page.locator("#goals")).to_have_text("꾸러미 1 / 2")
+    expect(page.locator("#score")).to_have_text("100점")
+    expect(page.locator("#attempts")).to_have_text("발사 2회")
+    shoot(14,23)
+    won(260)
+    check("2단계 상자 상태·점수·발사 횟수 보존 및 시범 복귀", initialPoints=100, finalPoints=260)
 
-    page.locator("[data-nav=map]").click()
-    page.locator("#challengeCode").fill("INVALID")
-    page.locator("#challengePlay").click()
-    expect(page.locator("#challengeStatus")).to_contain_text("코드를 확인")
-    code = "W1-M-0000001"
-    page.locator("#challengeCode").fill(code)
-    page.locator("#challengePlay").click()
-    expect(page.locator("#challengePlaying")).to_contain_text(code)
-    expect(page.locator("#wind")).to_contain_text("맞바람 8 m/s")
-    expect(page.locator("#method")).to_have_value("midpoint")
-    expect(page.locator("#method")).to_be_disabled()
-    page.locator("#demo").click()
-    wait_result("시범 배달 성공")
     page.locator("#advance").click()
-    expect(page.locator("#challengePlaying")).to_contain_text("0 / 3회 사용 · 별 0 · 최고 기록 없음")
-    shoot(14, 18.25)
-    wait_result("편지가 도착했어요!")
-    expect(page.locator("#challengePlaying")).to_contain_text("1 / 3회 사용 · 별 3 · 최고 ★★★ (1회)")
-    page.locator("#advance").click()
-    expect(page.locator("#progress")).to_contain_text("7 / 9")
-    page.reload()
-    page.locator("#challengeCode").fill(code)
-    page.locator("#challengePlay").click()
-    expect(page.locator("#challengePlaying")).to_contain_text("최고 ★★★ (1회)")
-    expect(page.locator("#wind")).to_contain_text("맞바람 8 m/s")
-    page.screenshot(path=out / "wind_challenge.png")
-    record("도전 코드와 점수", "코드 재현, 방법 잠금, 시범 제외, 코드별 최고 점수 저장",
-           {"code": code, "wind": -8, "method": "midpoint", "stars": 3})
+    expect(page.locator("#stageNum")).to_contain_text("STAGE 3")
+    # 발사 직후 눌러 둔 키가 반복돼도 자동 돌진하지 않는다.
+    shoot(10,20)
+    page.keyboard.down("Space")
+    page.wait_for_timeout(100)
+    page.keyboard.down("Space")
+    page.keyboard.up("Space")
+    expect(page.locator("#status")).to_contain_text("지금 클릭",timeout=2200)
+    page.keyboard.press("Space")
+    expect(page.locator("#dash")).to_have_text("⚡ 돌진 사용함")
+    page.keyboard.press("Space")
+    expect(page.locator("#dash")).to_be_disabled()
+    page.screenshot(path=out / "chaos_dash.png")
+    won(365)
+    check("3단계 실제 키보드 돌진과 반복 키 차단", angle=10, speed=20, score=365)
 
-    page.locator("[data-nav=map]").click()
+    page.locator("#advance").click()
+    expect(page.locator("#stageNum")).to_contain_text("STAGE 4")
     page.evaluate("""() => {
-      window.challengeStart = performance.now();
-      window.challengeLongTasks = [];
-      new PerformanceObserver(list => {
-        challengeLongTasks.push(...list.getEntries().map(entry => entry.duration));
-      }).observe({type: 'longtask'});
+      window.frameTrace=[];
+      let prior=performance.now();
+      function sample(now){ frameTrace.push(now-prior); prior=now; if(frameTrace.length<950) requestAnimationFrame(sample); }
+      requestAnimationFrame(sample);
     }""")
-    page.locator("#challengeMethod").select_option("euler")
-    page.locator("#challengeNew").click()
-    expect(page.locator("#challengePlaying")).to_be_visible()
-    new_code = page.locator("#challengeCode").input_value()
-    assert new_code.startswith("W1-E-") and len(new_code) == 12
-    expect(page.locator("#method")).to_have_value("euler")
-    elapsed, long_tasks = page.evaluate("() => [performance.now()-challengeStart, challengeLongTasks]")
-    record("새 바람 도전 생성", "코드 생성 후 경기 진입 및 지정한 적분법 적용",
-           {"code": new_code, "elapsedMsIncludingInput": round(elapsed, 1), "longTasksMs": long_tasks})
+    shoot(34,20.5)
+    won(365)
+    frames=[v for v in page.evaluate("frameTrace") if v>0]
+    values=sorted(frames)
+    performance={
+      "stage":4,"samples":len(frames),"medianFrameMs":round(median(frames),2),
+      "p95FrameMs":round(values[math.ceil(len(values)*.95)-1],2),
+      "framesOver50Ms":sum(v>50 for v in frames),
+    }
+    check("4단계 경사로 아래 두 꾸러미와 프레임 측정", **performance)
+
+    page.locator("#advance").click()
+    expect(page.locator("#stageNum")).to_contain_text("STAGE 5")
+    shoot(30,18)
+    won(365)
+    check("5단계 바람길 비행", angle=30, speed=18, score=365)
+
+    page.locator("#advance").click()
+    expect(page.locator("#stageNum")).to_contain_text("STAGE 6")
+    shoot(10,17)
+    after_shot()
+    expect(page.locator("#goals")).to_have_text("꾸러미 2 / 3")
+    shoot(24,19.5)
+    won(405)
+    page.locator("#retryResult").click()
+    expect(page.locator("#score")).to_have_text("0점")
+    expect(page.locator("#goals")).to_have_text("꾸러미 0 / 3")
+    shoot(18,18.5)
+    after_shot()
+    expect(page.locator("#goals")).to_have_text("꾸러미 2 / 3")
+    shoot(24,19.5)
+    won(405)
+    page.screenshot(path=out / "chaos_final.png")
+    check("6단계 연쇄·직접 회수 공략과 재시작 복원", firstRoute=[[10,17],[24,19.5]],
+          secondRoute=[[18,18.5],[24,19.5]], score=405)
+
+    page.reload()
+    expect(page.locator("#progress")).to_contain_text("15 / 18")
+    start(1)
+    shoot(75,22)
+    page.wait_for_function("Number(document.querySelector('#world').dataset.cameraZoom)<.9",timeout=5000)
+    after_shot()
+    aim(10,17)
+    expect(page.locator("#status")).to_contain_text("10° · 17.00 m/s")
+    page.mouse.move(-5,850)
+    page.mouse.up()
+    expect(page.locator("#attempts")).to_have_text("발사 1회")
+    page.locator("#world").focus()
+    page.keyboard.press("r")
+    expect(page.locator("#attempts")).to_have_text("발사 3회")
+    aim(10,17)
+    page.evaluate("window.dispatchEvent(new Event('blur'))")
+    page.mouse.up()
+    expect(page.locator("#attempts")).to_have_text("발사 3회")
+    check("확대 이후 포인터 좌표, 뷰포트 밖 해제, 창 전환 이벤트와 R", zoomBelow=.9)
+
+    page.locator("[data-nav=map]").click()
+    page.locator("#challengeCode").fill("W1-E-0000001")
+    page.locator("#challengePlay").click()
+    expect(page.locator("#challengeStatus")).to_contain_text("W2")
+    page.locator("#challengeCode").fill("w2-e-0000001")
+    page.locator("#challengePlay").click()
+    expect(page.locator("#stageNum")).to_have_text("W2-E-0000001",timeout=15000)
+    expect(page.locator("#stageTitle")).to_have_text("구르는 돌 공")
+    expect(page.locator("#best")).to_have_text("최고 0점")
+    shoot(34,20.5)
+    won(365)
+    page.reload()
+    page.locator("#challengeCode").fill("W2-E-0000001")
+    page.locator("#challengePlay").click()
+    expect(page.locator("#best")).to_have_text("최고 365점",timeout=15000)
+    page.screenshot(path=out/"wind_challenge.png")
+    check("W2 코드 재현과 독립 최고 기록 저장, 이전 규칙 버전 구분", code="W2-E-0000001",best=365)
 
     page.locator("[data-nav=lab]").click()
     page.locator("#measure").click()
     expect(page.locator("#labStatus")).to_contain_text("측정 완료")
     expect(page.locator("#experiments")).to_contain_text("0.08175 m")
-    expect(page.locator("#experiments")).to_contain_text("25.47 m")
-    page.screenshot(path=out / "flight_lab.png", full_page=True)
-
-    csv_differences = {}
-    for index, file in enumerate(["experiment_A.csv", "experiment_B.csv", "wind_distances.csv", "launch.wav"]):
-        locator = page.get_by_role("button", name="WAV 저장" if index == 3 else "CSV 저장", exact=True)
+    expect(page.locator("#experiments")).to_contain_text("4.29e-5 m")
+    page.screenshot(path=out/"flight_lab.png",full_page=True)
+    differences={}
+    for i,name in enumerate(["experiment_A.csv","experiment_B.csv","wind_distances.csv","launch.wav"]):
+        which=page.get_by_role("button",name="WAV 저장" if i==3 else "CSV 저장",exact=True)
         with page.expect_download() as transfer:
-            locator.nth(0 if index == 3 else index).click()
-        downloaded = Path(transfer.value.path())
-        expected = root / "results" / file
-        if file.endswith(".csv"):
-            csv_differences[file] = csv_difference(expected, downloaded)
+            which.nth(0 if i==3 else i).click()
+        actual=Path(transfer.value.path())
+        expected=root/"results"/name
+        if i<3:
+            differences[name]=csv_difference(expected,actual)
         else:
-            assert hashlib.sha256(downloaded.read_bytes()).digest() == hashlib.sha256(expected.read_bytes()).digest()
-            with wave.open(str(downloaded)) as audio:
-                assert (audio.getnchannels(), audio.getsampwidth(), audio.getframerate(), audio.getnframes()) == (1, 2, 44100, 14112)
+            assert hashlib.sha256(actual.read_bytes()).digest() == hashlib.sha256(expected.read_bytes()).digest()
+            with wave.open(str(actual)) as wav:
+                assert (wav.getnchannels(),wav.getsampwidth(),wav.getframerate())==(1,2,44100)
     with page.expect_download() as transfer:
         page.locator("#timingCsv").click()
-    trials = Path(transfer.value.path()).read_text().splitlines()
-    assert len(trials) == 64
-    duration = page.evaluate("""async () => {
-      const context = new AudioContext();
-      const sound = await context.decodeAudioData(Sound.wave(Sound.samples('launch')));
-      await context.close();
-      return sound.duration;
-    }""")
-    assert abs(duration - 0.32) < 0.001
+    assert len(Path(transfer.value.path()).read_text().splitlines())==64
     page.evaluate("""() => {
-      const start = AudioBufferSourceNode.prototype.start;
-      window.starts = 0;
-      AudioBufferSourceNode.prototype.start = function(...args) { starts++; return start.apply(this, args); };
+      const start=AudioBufferSourceNode.prototype.start;
+      window.sounds=0;
+      AudioBufferSourceNode.prototype.start=function(...args){sounds++; return start.apply(this,args);};
     }""")
     page.locator("#listen").click()
-    assert page.evaluate("starts") == 1
+    assert page.evaluate("sounds")==1
     page.locator("#soundBtn").click()
     page.locator("#listen").click()
-    assert page.evaluate("starts") == 1
-    record("실험과 효과음 다운로드", "CSV 3개 및 WAV 일치, 개별 측정 63회, 음소거",
-           {"timings": len(trials)-1, "audioSeconds": duration, "csvMaxAbsoluteDifference": csv_differences})
+    assert page.evaluate("sounds")==1
+    check("해석해 CSV·PCM WAV·개별 시간 다운로드와 음소거", csvMaxDifference=differences)
 
-    page.set_viewport_size({"width": 390, "height": 844})
+    page.set_viewport_size({"width":390,"height":844})
     page.locator("#homeBtn").click()
-    assert page.evaluate("document.documentElement.scrollWidth") == 390
+    assert page.evaluate("document.documentElement.scrollWidth")==390
     page.locator("#startBtn").click()
-    assert page.evaluate("document.documentElement.scrollWidth") == 390
+    assert page.evaluate("document.documentElement.scrollWidth")==390
+    page.set_viewport_size({"width":800,"height":690})
+    assert page.evaluate("document.documentElement.scrollWidth")==800
     assert not errors, errors
-    record("작은 화면과 콘솔", "390px 가로 넘침 없음 및 콘솔 오류 0", {"width": 390, "errors": errors})
-    result = {"browser": browser.version, "os": platform.platform(), "launch": mode,
-              "fileUrlError": error, "verification": evidence}
-    (out / "browser_checks.json").write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-    ctx.close()
+    assert not failed, failed
+    check("390/800 px 레이아웃, 미로드 이미지와 런타임 오류", errors=errors, requestsFailed=failed)
+    report={"browser":browser.version,"os":platform.platform(),"launch":mode,"fileUrlError":file_error,
+            "performance":performance,"verification":evidence}
+    (out/"browser_checks.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    context.close()
     browser.close()

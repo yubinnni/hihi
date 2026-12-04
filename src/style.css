@@ -703,14 +703,95 @@ footer {
   }
 }
 
-body[data-view='game'] main {max-width:1200px}
-.analysis-panel { margin-top:7px; background:var(--paper); border:1px solid var(--line); border-radius:12px; }
-.analysis-panel summary {cursor:pointer;font-weight:700;color:var(--green);font-size:14px;padding:10px 13px}
-.analysis-panel .shot-panel {margin:0;border:0;border-top:1px dashed var(--line);border-radius:0}
-.dash {background:#fae5a7;color:#684629;border-color:#c5a063}
-.dash:enabled {box-shadow:0 3px #b8814a}
-#goals {background:#fcf0c3;color:#63482a;font-weight:800}
-.pills #score {font-weight:800}
-.result-star {display:inline-block;animation:star-up .42s both;animation-delay:calc(var(--order) * .12s)}
-@keyframes star-up {from{opacity:0;transform:translateY(8px) scale(.6)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce) {.result-star{animation:none}}
+body[data-view='game'] main {
+  max-width: 1200px;
+}
+.analysis-panel {
+  margin-top: 7px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.analysis-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--green);
+  font-size: 14px;
+  padding: 10px 13px;
+}
+.analysis-panel .shot-panel {
+  margin: 0;
+  border: 0;
+  border-top: 1px dashed var(--line);
+  border-radius: 0;
+}
+.dash {
+  background: #fae5a7;
+  color: #684629;
+  border-color: #c5a063;
+}
+.dash:enabled {
+  box-shadow: 0 3px #b8814a;
+}
+#goals {
+  background: #fcf0c3;
+  color: #63482a;
+  font-weight: 800;
+}
+.pills #score {
+  font-weight: 800;
+}
+.result-star {
+  display: inline-block;
+  animation: star-up 0.42s both;
+  animation-delay: calc(var(--order) * 0.12s);
+}
+@keyframes star-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .result-star {
+    animation: none;
+  }
+}
+body[data-view='game'] .playhead {
+  margin-bottom: 10px;
+}
+body[data-view='game'] .field {
+  box-shadow: 0 4px 0 #879f6c32;
+}
+#game .gamebar .controls {
+  flex-wrap: wrap;
+}
+.result > div {
+  box-shadow: 0 7px #86644e45;
+}
+.result h2 {
+  color: #68472f;
+}
+.result-star {
+  font-size: 1.18em;
+  color: #a66528;
+}
+@media (max-width: 500px) {
+  .pills {
+    justify-content: flex-end;
+  }
+  #game .playhead {
+    align-items: flex-start;
+  }
+  #game .controls button {
+    font-size: 12px;
+    padding: 7px 8px;
+  }
+  #game .controls label {
+    font-size: 12px;
+  }
+}
