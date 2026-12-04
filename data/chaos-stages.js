@@ -25,7 +25,7 @@ const ChaosStages = (() => {
       id: 2,
       name: '위층과 아래층',
       place: '이웃의 창고',
-      hint: '입구의 꾸러미와 높은 선반의 꾸러미. 어느 쪽부터 회수할까요?',
+      hint: '입구와 높은 선반 중 어디부터 노릴까요? 떨어지는 상자도 꾸러미를 회수해요.',
       wind: 0,
       start,
       blocks: [
@@ -34,7 +34,7 @@ const ChaosStages = (() => {
         block('위 상자', 'wood', 14.45, 2.18, 0.84, 0.84, { hp: 16 }),
         block('선반', 'stone', 21.3, 1.13, 3.4, 2.26, { fixed: true }),
       ],
-      parcels: [parcel('A', 9.55, 0.53), parcel('B', 20.65, 2.73)],
+      parcels: [parcel('A', 9.55, 0.53), parcel('B', 20.65, 2.73), parcel('C', 15.2, 1)],
     },
     {
       id: 3,

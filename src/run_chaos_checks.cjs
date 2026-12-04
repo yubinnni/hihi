@@ -114,14 +114,15 @@ function verifyOtherMechanics() {
       .map((event) => event.id),
   );
   assert.deepEqual(order, [
-    ['A', 'B'],
-    ['B', 'A'],
+    ['A', 'C', 'B'],
+    ['B', 'A', 'C'],
   ]);
   const untouched = W.create(Stages[1]);
   const initially = untouched.objects.find((object) => object.id === '위 상자');
-  const fallen = W.simulate(Stages[1], Replays[2][0].actions.slice(0, 1)).objects.find(
-    (object) => object.id === '위 상자',
-  );
+  const firstLow = W.simulate(Stages[1], Replays[2][0].actions.slice(0, 1));
+  const fallingRecovery = collections(firstLow.previous).find((event) => event.id === 'C');
+  assert.equal(fallingRecovery.by, '위 상자');
+  const fallen = firstLow.objects.find((object) => object.id === '위 상자');
   assert.ok(W.yOf(initially.body) - W.yOf(fallen.body) > 1);
   assert.ok(!fallen.broken);
   assert.ok(
@@ -161,6 +162,7 @@ function verifyOtherMechanics() {
   );
   return {
     order,
+    fallingRecovery,
     upperBoxStartY: W.yOf(initially.body),
     upperBoxEndY: W.yOf(fallen.body),
     dashTick: 40,
