@@ -1,93 +1,144 @@
 {
   "browser": "156.0.8078.79",
   "os": "Linux-6.18.64-x86_64-with-glibc2.41",
-  "launch": "Playwright 오프라인 URL: 압축 해제본 파일 직접 응답",
+  "launch": "Chromium 오프라인: 압축 해제본 파일을 로컬 테스트 출처에 매핑",
   "fileUrlError": "ERR_BLOCKED_BY_ADMINISTRATOR",
+  "performance": {
+    "stage": 4,
+    "samples": 482,
+    "medianFrameMs": 16.7,
+    "p95FrameMs": 16.7,
+    "framesOver50Ms": 0
+  },
   "verification": [
     {
-      "test": "이미지 로드",
-      "expected": "투명 우사기와 첫 화면 로드",
+      "test": "시작 화면, 로컬 이미지, 6개 스테이지 표시",
+      "pass": true,
       "actual": {
-        "sprite": [
+        "imageWidths": [
+          1600,
           361,
-          540
+          399
+        ]
+      }
+    },
+    {
+      "test": "1단계 첫 실패 뒤 마우스 조정과 판자·공 연쇄 성공",
+      "pass": true,
+      "actual": {
+        "first": [
+          -17,
+          10
         ],
-        "mode": "Playwright 오프라인 URL: 압축 해제본 파일 직접 응답"
-      },
-      "pass": true
+        "second": [
+          10,
+          17
+        ],
+        "score": 305
+      }
     },
     {
-      "test": "실패 → 입력 비교 → 성공",
-      "expected": "32°/12.00 착지, 32°/15.00 성공, 중간 취소는 미차감",
+      "test": "2단계 낙하 상자 회수, 발사 상태 보존 및 시범 복귀",
+      "pass": true,
       "actual": {
-        "previous": 12,
-        "corrected": 15,
-        "difference": 3,
-        "stars": 2
-      },
-      "pass": true
+        "initialPoints": 245,
+        "finalPoints": 405
+      }
     },
     {
-      "test": "세 단계와 3단계 두 공략",
-      "expected": "2단계 보정, 3단계 상자·상공, 중점법 성공",
-      "actual": "마우스와 적분법 선택으로 확인",
-      "pass": true
-    },
-    {
-      "test": "포인터 한계와 3회 실패",
-      "expected": "최대 23 m/s, 캔버스 밖 릴리스, 초기화",
-      "actual": "제한·차감·궤적 초기화 확인",
-      "pass": true
-    },
-    {
-      "test": "상자 상태와 시범 복귀",
-      "expected": "상자·편지·발사 기록 보존 후 재시작에서 복구",
-      "actual": "파괴 후 픽셀 비교 및 기록 일치",
-      "pass": true
-    },
-    {
-      "test": "도전 코드와 점수",
-      "expected": "코드 재현, 방법 잠금, 시범 제외, 코드별 최고 점수 저장",
+      "test": "3단계 Space·마우스 돌진과 반복 키 차단",
+      "pass": true,
       "actual": {
-        "code": "W1-M-0000001",
-        "wind": -8,
-        "method": "midpoint",
-        "stars": 3
-      },
-      "pass": true
+        "angle": 10,
+        "speed": 20,
+        "score": 365
+      }
     },
     {
-      "test": "새 바람 도전 생성",
-      "expected": "코드 생성 후 경기 진입 및 지정한 적분법 적용",
+      "test": "4단계 경사로 아래 두 꾸러미와 프레임 측정",
+      "pass": true,
       "actual": {
-        "code": "W1-E-0OYMVZG",
-        "elapsedMsIncludingInput": 108.5,
-        "longTasksMs": []
-      },
-      "pass": true
+        "stage": 4,
+        "samples": 482,
+        "medianFrameMs": 16.7,
+        "p95FrameMs": 16.7,
+        "framesOver50Ms": 0
+      }
     },
     {
-      "test": "실험과 효과음 다운로드",
-      "expected": "CSV 3개 및 WAV 일치, 개별 측정 63회, 음소거",
+      "test": "5단계 바람길 비행, 중점법 실제 조작",
+      "pass": true,
       "actual": {
-        "timings": 63,
-        "audioSeconds": 0.32,
-        "csvMaxAbsoluteDifference": {
+        "angle": 30,
+        "speed": 18,
+        "score": 365,
+        "method": "midpoint"
+      }
+    },
+    {
+      "test": "6단계 연쇄·직접 회수 공략과 재시작 복원",
+      "pass": true,
+      "actual": {
+        "firstRoute": [
+          [
+            10,
+            17
+          ],
+          [
+            24,
+            19.5
+          ]
+        ],
+        "secondRoute": [
+          [
+            18,
+            18.5
+          ],
+          [
+            24,
+            19.5
+          ]
+        ],
+        "score": 405
+      }
+    },
+    {
+      "test": "확대 이후 포인터 좌표, 뷰포트 밖 해제, 창 전환 이벤트와 R",
+      "pass": true,
+      "actual": {
+        "zoomBelow": 0.9
+      }
+    },
+    {
+      "test": "W2 코드 재현과 독립 최고 기록 저장, 이전 규칙 버전 구분",
+      "pass": true,
+      "actual": {
+        "code": "W2-E-0000001",
+        "best": 365
+      }
+    },
+    {
+      "test": "해석해 CSV·PCM WAV·개별 시간 다운로드와 음소거",
+      "pass": true,
+      "actual": {
+        "csvMaxDifference": {
           "experiment_A.csv": 0.0,
           "experiment_B.csv": 7.105427357601002e-15,
           "wind_distances.csv": 0.0
         }
-      },
-      "pass": true
+      }
     },
     {
-      "test": "작은 화면과 콘솔",
-      "expected": "390px 가로 넘침 없음 및 콘솔 오류 0",
+      "test": "390/800 px 레이아웃, 미로드 이미지와 런타임 오류",
+      "pass": true,
       "actual": {
-        "width": 390,
-        "errors": []
-      },
-      "pass": true
+        "errors": [],
+        "requestsFailed": []
+      }
     }
-  ]
+  ],
+  "scope": {
+    "physicalWindows": "미검증",
+    "windowSwitch": "Chromium blur 이벤트를 보내 조준 취소를 확인. 실제 OS 창 전환 미검증."
+  }
 }

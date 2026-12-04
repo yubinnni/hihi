@@ -78,6 +78,6 @@ python src/verify_browser.py
 ## 실행 환경과 출처
 
 - Matter.js **0.20.0**, MIT. 원본 배포 파일과 라이선스를 `vendor/`에 포함했습니다. [공식 npm 배포본](https://www.npmjs.com/package/matter-js/v/0.20.0)
-- Node.js 24.22.3, Python 3.12.14, Debian 13 Linux x86-64, Playwright 1.62 및 Chromium 156에서 검사했습니다. Cloud Chromium이 `file://`를 차단해 새 폴더의 파일만 응답하는 오프라인 경로로 실제 포인터와 키보드를 검사했습니다. 이번 판의 Windows 실기 실행은 확인 전입니다. 세부 결과와 프레임 측정은 `results/browser_checks.json`에 있습니다.
+- Node.js 24.22.3, Python 3.12.14, Debian 13 Linux x86-64, Playwright 1.62 및 Chromium 156에서 검사했습니다. Cloud Chromium이 `file://`를 차단해 새 폴더의 파일만 응답하는 오프라인 경로로 실제 포인터와 키보드를 검사했습니다. 4단계의 482개 프레임 간격 중앙값은 16.7 ms, 95백분위는 16.7 ms였습니다. 실제 OS 창 전환은 확인 전이며 브라우저 blur 이벤트의 조준 취소는 검사했습니다. 이번 판의 Windows 실기 실행은 확인 전입니다. 세부 결과와 프레임 측정은 `results/browser_checks.json`에 있습니다.
 - 우사기 스프라이트와 치이카와 이미지의 출처는 `assets/CREDITS.txt`에 기록했습니다. 우사기는 사용자가 제공한 그림의 투명 편집본입니다.
 - Codex는 코드 작성과 검증을 지원했습니다. 회수 조건은 강체 엔진의 실제 이벤트로 검사했고, Matter.js의 무충돌 투사체 궤적을 강의 적분과 비교했습니다.
