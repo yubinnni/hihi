@@ -702,3 +702,15 @@ footer {
     grid-column: 1 / -1;
   }
 }
+
+body[data-view='game'] main {max-width:1200px}
+.analysis-panel { margin-top:7px; background:var(--paper); border:1px solid var(--line); border-radius:12px; }
+.analysis-panel summary {cursor:pointer;font-weight:700;color:var(--green);font-size:14px;padding:10px 13px}
+.analysis-panel .shot-panel {margin:0;border:0;border-top:1px dashed var(--line);border-radius:0}
+.dash {background:#fae5a7;color:#684629;border-color:#c5a063}
+.dash:enabled {box-shadow:0 3px #b8814a}
+#goals {background:#fcf0c3;color:#63482a;font-weight:800}
+.pills #score {font-weight:800}
+.result-star {display:inline-block;animation:star-up .42s both;animation-delay:calc(var(--order) * .12s)}
+@keyframes star-up {from{opacity:0;transform:translateY(8px) scale(.6)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce) {.result-star{animation:none}}

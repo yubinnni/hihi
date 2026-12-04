@@ -1,315 +1,274 @@
-// [과제 목적] 물리 좌표를 화면에 옮겨 조준, 지난 궤적과 배달을 표시한다.
+// [과제 목적] 강체의 실제 위치·회전과 조작에 사용하는 카메라 좌표를 그린다.
 const Painter = (() => {
-  const W = 1080,
-    H = 468,
-    scale = 32,
-    ground = 398,
-    maxPull = 98;
-  const courierHeight = 55;
-  const X = (x) => x * scale,
-    Y = (y) => ground - y * scale;
-  function image(src) {
-    const asset = new Image();
-    asset.src = src;
-    return asset;
+  const W = 1100;
+  const H = 398;
+  const floor = 350;
+  const maxPull = 94;
+  const center = 15.15;
+  const scale = ChaosWorld.SCALE;
+  const image = url => Object.assign(new Image(), { src: url });
+  const landscape = image('assets/meadow.webp');
+  const rabbit = image('assets/usagi.png');
+  const shop = image('assets/references/chiikawa-shop.png');
+  const ready = asset => asset.complete && asset.naturalWidth > 0;
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+  function camera(zoom = 1) {
+    const factor = scale * zoom;
+    return {
+      zoom, factor,
+      X: x => W / 2 + (x - center) * factor,
+      Y: y => floor - y * factor,
+      scene: (x, y) => ({ x: center + (x - W / 2) / factor, y: (floor - y) / factor }),
+    };
   }
-  const meadow = image('assets/meadow.webp');
-  const courier = image('assets/usagi.png');
-  const landmarks = [
-    image('assets/references/chiikawa-meadow.png'),
-    image('assets/references/chiikawa-shop.png'),
-    image('assets/stamp-3.webp'),
-  ];
-  const loaded = (asset) => asset?.complete && asset.naturalWidth > 0;
-  function line(c, points, color, width, dash = []) {
-    if (!points.length) return;
-    c.save();
-    c.beginPath();
-    c.moveTo(...points[0]);
-    for (const p of points.slice(1)) c.lineTo(...p);
-    c.strokeStyle = color;
-    c.lineWidth = width;
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-    c.setLineDash(dash);
-    c.stroke();
-    c.restore();
+
+  function updateCamera(view, body, held, elapsed) {
+    if (held) return view;
+    const height = body ? ChaosWorld.yOf(body) : 0;
+    const target = clamp((floor - 50) / (scale * Math.max(1, height + 1.25)), .52, 1);
+    return camera(view.zoom + (target - view.zoom) * (1 - Math.exp(-elapsed / 125)));
   }
-  function box(c, x, y, w, h, r, fill, stroke) {
-    if (w <= 0 || h <= 0) return;
-    c.beginPath();
-    c.roundRect(x, y, w, h, r);
-    c.fillStyle = fill;
-    c.fill();
-    if (stroke) {
-      c.lineWidth = 2.5;
-      c.strokeStyle = stroke;
-      c.stroke();
+
+  function rounded(ctx, x, y, w, h, radius, fill, stroke, width = 2) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) { ctx.lineWidth = width; ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+
+  function line(ctx, points, color, width = 2, dash = []) {
+    if (points.length < 2) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash(dash);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function circle(ctx, x, y, radius, fill, stroke, width = 2) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+  }
+
+  function caption(ctx, text, x, y, size, fill = '#383e3b', align = 'center') {
+    ctx.textAlign = align;
+    ctx.font = '700 ' + size + 'px "Malgun Gothic","Noto Sans CJK KR",sans-serif';
+    ctx.fillStyle = fill;
+    ctx.fillText(text, x, y);
+  }
+
+  function background(ctx, view) {
+    const sky = ctx.createLinearGradient(0, 0, 0, floor);
+    sky.addColorStop(0, '#a9d9e0');
+    sky.addColorStop(1, '#e9efca');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+    if (ready(landscape)) {
+      const drift = (1 - view.zoom) * 22;
+      ctx.drawImage(landscape, -20 - drift, 5, W + 45, floor + 43);
+    }
+    if (ready(shop)) {
+      ctx.save();
+      ctx.globalAlpha = .19;
+      ctx.beginPath();
+      ctx.ellipse(1001, floor - 53, 91, 60, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(shop, 916, floor - 155, 171, 214);
+      ctx.restore();
     }
   }
-  function text(c, s, x, y, size, color, align = 'left') {
-    c.fillStyle = color;
-    c.font = '700 ' + size + 'px "Malgun Gothic","Noto Sans CJK KR",sans-serif';
-    c.textAlign = align;
-    c.fillText(s, x, y);
+
+  function field(ctx, view, stage) {
+    ctx.fillStyle = '#829b61';
+    ctx.fillRect(0, floor, W, 3);
+    const grass = ctx.createLinearGradient(0, floor, 0, H);
+    grass.addColorStop(0, '#b1c77b');
+    grass.addColorStop(1, '#c4cf8e');
+    ctx.fillStyle = grass;
+    ctx.fillRect(0, floor+3, W, H-floor);
+    for (let i=0;i<32;i++) {
+      const x = (i*97 + 13) % W;
+      const y = floor + 13 + i % 5 * 7;
+      line(ctx, [[x-3,y-5],[x,y],[x+4,y-8]], '#82a267', 1.4);
+      if (i % 5 === 0) circle(ctx,x+4,y-8,2.5,'#ffe9ba');
+    }
+    if (!stage.zone) return;
+    const { x, y, w, h, wx } = stage.zone;
+    const start = view.X(x), end = view.X(x+w);
+    const top = Math.max(0, view.Y(y+h)), bottom = view.Y(y);
+    ctx.fillStyle = '#dffdf185';
+    ctx.fillRect(start, top, end-start, bottom-top);
+    line(ctx, [[start,bottom],[end,bottom]], '#518a85', 1.6, [8, 8]);
+    caption(ctx, '↗ 바람길 ' + wx + ' m/s', start+12, Math.max(26,bottom-9), 15, '#315a57', 'left');
   }
-  function flag(c, x, y, wind) {
-    const length = wind === 0 ? 13 : 28,
-      side = wind < 0 ? -1 : 1;
-    line(
-      c,
-      [
-        [x, y],
-        [x, y - 47],
-      ],
-      '#856950',
-      4,
-    );
-    const point = x + side * length;
-    c.beginPath();
-    c.moveTo(x, y - 46);
-    c.quadraticCurveTo(point - 8 * side, y - 50, point, y - 40);
-    c.lineTo(point - 4 * side, y - (wind === 0 ? 28 : 34));
-    c.lineTo(x, y - 34);
-    c.closePath();
-    c.fillStyle = '#df8472';
-    c.fill();
+
+  function shadow(ctx, view, x, y, width) {
+    ctx.fillStyle = 'rgba(49, 65, 36, ' + clamp(.22 - y*.026, .045, .21) + ')';
+    ctx.beginPath();
+    ctx.ellipse(view.X(x), floor+1, Math.max(3, width/2), 4.3, 0, 0, Math.PI*2);
+    ctx.fill();
   }
-  function drawBlock(c, b) {
-    const x = X(b.x),
-      y = Y(b.y + b.h),
-      w = X(b.w),
-      h = X(b.h);
-    if (b.material === 'wood') {
-      box(c, x, y, w, h, 3, '#deb37b', '#735742');
-      for (let i = 1; i <= 2; i++)
-        line(
-          c,
-          [
-            [x + (w * i) / 3, y + 2],
-            [x + (w * i) / 3, y + h - 2],
-          ],
-          '#b68a58',
-          2,
-        );
-      for (const diagonal of [
-        [
-          [x + 6, y + 6],
-          [x + w - 6, y + h - 6],
-        ],
-        [
-          [x + w - 6, y + 6],
-          [x + 6, y + h - 6],
-        ],
-      ]) {
-        line(c, diagonal, '#896947', 7);
-        line(c, diagonal, '#f4ce98', 3);
-      }
+
+  function drawBody(ctx, view, object) {
+    if (object.broken) return;
+    const { body, material, radius, pin } = object;
+    const x = view.X(ChaosWorld.xOf(body));
+    const y = view.Y(ChaosWorld.yOf(body));
+    const width = (radius ? radius*2 : object.w) * view.factor;
+    const height = (radius ? radius*2 : object.h) * view.factor;
+    if (!body.isStatic) shadow(ctx, view, ChaosWorld.xOf(body), ChaosWorld.yOf(body), width);
+    if (pin) {
+      line(ctx, [[view.X(pin.x), floor], [view.X(pin.x), view.Y(pin.y)]], '#938a71', 7);
+      line(ctx, [[view.X(pin.x), floor], [view.X(pin.x), view.Y(pin.y)]], '#ceb997', 4);
+    }
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(body.angle);
+    if (radius) {
+      circle(ctx, 0, 0, width/2, '#b8bdb5', '#586b70', 2.2);
+      line(ctx, [[-width*.28,-width*.19],[width*.07,-width*.30],[width*.27,-width*.16]], '#e7e7d4', 2.6);
+      line(ctx, [[-width*.15,width*.29],[width*.10,width*.35],[width*.31,width*.15]], '#839398', 2);
     } else {
-      box(c, x, y, w, h, 5, '#9babac', '#516e71');
-      line(
-        c,
-        [
-          [x + 3, y + h * 0.46],
-          [x + w - 3, y + h * 0.46],
-        ],
-        '#667d81',
-        2,
-      );
-      line(
-        c,
-        [
-          [x + w * 0.6, y],
-          [x + w * 0.6, y + h * 0.46],
-        ],
-        '#667d81',
-        2,
-      );
-      line(
-        c,
-        [
-          [x + w * 0.29, y + h * 0.46],
-          [x + w * 0.29, y + h],
-        ],
-        '#667d81',
-        2,
-      );
+      const wood = material === 'wood';
+      const palette = wood ? ['#dcb17d','#725443','#eecb9b'] : ['#9eb0ac','#566c6c','#c4d1c6'];
+      rounded(ctx,-width/2,-height/2,width,height,Math.min(5,height/4),palette[0],palette[1],2.4);
+      line(ctx,[[-width*.42,-height*.28],[width*.4,-height*.28]],palette[2],2.7);
+      if (wood && width < height*1.8) {
+        line(ctx,[[-width*.37,-height*.38],[width*.36,height*.38]],'#a3805c',3.5);
+        line(ctx,[[width*.37,-height*.38],[-width*.36,height*.38]],'#e9c99c',2.2);
+      }
+      if (Number.isFinite(object.hp) && object.hp < object.fullHp*.8) {
+        line(ctx,[[-width*.08,-height*.5],[-width*.17,-height*.13],[width*.03,0],
+          [-width*.02,height*.20],[width*.15,height*.40]],'#775746',2.2);
+      }
     }
+    ctx.restore();
+    if (pin) circle(ctx,view.X(pin.x),view.Y(pin.y),4.4,'#eddfb7','#806b55',1.5);
   }
-  function mailbox(c, b, delivered, age) {
-    const x = X(b.x),
-      y = Y(b.y + b.h),
-      w = X(b.w),
-      h = X(b.h),
-      mid = x + w / 2;
-    box(c, mid - 5, y + h, 10, X(b.y), 2, '#927256', '#6f5746');
-    box(c, x - 3, y - 1, w + 6, h + 3, [15, 15, 6, 6], '#db8175', '#825346');
-    box(c, x + 6, y + 9, w - 12, 7, 3, '#754b45');
-    if (!delivered) {
-      text(c, '✉', mid, y + h - 5, 20, '#fff9d9', 'center');
+
+  function drawParcel(ctx, view, item) {
+    const unit = view.factor / 35;
+    const x = view.X(item.x), y = view.Y(item.y);
+    if (item.collected) {
+      circle(ctx,x,y,11*unit,'#e3f0cb78','#7c9f69',1.2);
+      caption(ctx,'✓',x,y+4*unit,13*unit,'#557b54');
       return;
     }
-    box(c, x + 4, y + h * 0.39, w - 8, h * 0.54, 4, '#805648');
-    line(
-      c,
-      [
-        [x + 3, y + h - 2],
-        [x + w - 4, y + h + 6],
-      ],
-      '#eda88f',
-      6,
-    );
-    const u = Math.min(1, age / 700),
-      ex = mid - 70 * (1 - u),
-      ey = y + 13 - 53 * Math.sin(u * Math.PI);
-    if (u < 0.97) {
-      box(c, ex - 13, ey - 8, 26, 16, 2, '#fff7dd', '#936d5b');
-      line(
-        c,
-        [
-          [ex - 11, ey - 6],
-          [ex, ey + 1],
-          [ex + 11, ey - 6],
-        ],
-        '#a87b66',
-        2,
-      );
-    }
-    for (let i = 0; i < 6; i++)
-      text(
-        c,
-        '✦',
-        mid + Math.cos(i * 1.1) * 45,
-        y + Math.sin(i * 1.1) * 28 - 15,
-        15,
-        '#b77e25',
-        'center',
-      );
+    shadow(ctx,view,item.x,item.y,unit*30);
+    rounded(ctx,x-15*unit,y-14*unit,30*unit,28*unit,5*unit,'#ffe5a7','#82634e',2);
+    rounded(ctx,x-15*unit,y-14*unit,30*unit,10*unit,4*unit,'#f2b390','#9b6b59',1.6);
+    line(ctx,[[x-6*unit,y-13*unit],[x,y-7*unit],[x+6*unit,y-13*unit]],'#af625e',2);
+    caption(ctx,item.id,x,y+9*unit,10*unit,'#724c41');
   }
-  const path = (c, points, color, width, dash) =>
-    line(
-      c,
-      points.map((p) => [X(p.x), Y(p.y)]),
-      color,
-      width,
-      dash,
-    );
-  function draw(c, s, now) {
-    c.save();
-    c.fillStyle = '#d4ece5';
-    c.fillRect(0, 0, W, H);
-    if (loaded(meadow)) c.drawImage(meadow, 0, 0, W, H);
-    const marker = landmarks[s.stage.id - 1];
-    if (loaded(marker)) {
-      c.save();
-      c.globalAlpha = 0.85;
-      c.beginPath();
-      c.ellipse(899, 346, 80, 49, 0, 0, 2 * Math.PI);
-      c.clip();
-      const drawWidth = 155,
-        drawHeight = (drawWidth * marker.naturalHeight) / marker.naturalWidth;
-      c.drawImage(marker, 821, 346 - drawHeight / 2, drawWidth, drawHeight);
-      c.restore();
-    }
-    if (s.shake > now) c.translate(Math.sin(now * 0.1) * 2, 0);
-    const zone = s.stage.zone;
-    if (zone) {
-      const bottom = Y(zone.y);
-      c.fillStyle = '#e8fff538';
-      c.fillRect(X(zone.x), 0, X(zone.w), bottom);
-      line(
-        c,
-        [
-          [X(zone.x), bottom],
-          [X(zone.x + zone.w), bottom],
-        ],
-        '#679b98',
-        2,
-        [9, 7],
-      );
-      flag(c, X(zone.x), bottom, zone.wx);
-      flag(c, X(zone.x + zone.w), bottom, zone.wx);
-      text(c, '상공 바람길   ↗   ' + zone.wx + ' m/s', X(zone.x) + 26, bottom - 11, 15, '#426c64');
-    }
-    box(c, 0, ground, W, 5, 1, '#82a476');
-    for (const b of s.stage.blocks) if (!s.removed.includes(b.id)) drawBlock(c, b);
-    const delivered = s.phase === 'delivered';
-    mailbox(c, s.stage.target, delivered, now - s.endAt);
-    flag(c, X(s.stage.target.x + s.stage.target.w) + 22, ground, s.stage.wind);
-    const current = s.activeShot || s.finishedShot;
-    if (s.trail && s.lastShot && !s.demo && s.lastShot !== current)
-      path(c, s.lastShot.path, '#49688bb0', 3, [7, 7]);
-    if (current) path(c, current.path, '#fffcf1ee', 3);
-    const ax = X(Physics.start.x),
-      ay = Y(Physics.start.y);
-    const moving = s.phase === 'flying' || delivered || s.phase === 'spent';
-    let px = ax,
-      py = ay;
-    if (moving && current) {
-      px = X(current.flight.x);
-      py = Y(current.flight.y);
-    } else if (s.aim) {
-      const velocity = Physics.input(s.aim.angle, s.aim.speed);
-      px -= (velocity.vx / Physics.maxSpeed) * maxPull;
-      py += (velocity.vy / Physics.maxSpeed) * maxPull;
-    }
-    for (const stick of [
-      [
-        [ax, ground],
-        [ax - 2, ay + 23],
-        [ax - 20, ay - 3],
-      ],
-      [
-        [ax - 2, ay + 23],
-        [ax + 18, ay - 6],
-      ],
-    ]) {
-      line(c, stick, '#6d5442', 12);
-      line(c, stick, '#be9067', 7);
-    }
-    const pouch = moving ? [ax, ay + 3] : [px, py];
-    line(c, [[ax - 20, ay - 3], pouch], '#875c59', 5);
-    if (s.aim && !moving) {
-      const preview = Physics.launch(
-          Physics.input(s.aim.angle, s.aim.speed),
-          s.removed,
-          s.integration,
-        ),
-        trace = [];
-      for (let i = 0; i < 66 && preview.status === 'flying'; i++) {
-        Physics.step(s.stage, preview);
-        if (i % 5 === 0) trace.push({ x: preview.x, y: preview.y });
-      }
-      path(c, trace, '#506d62', 3, [2, 7]);
-    }
-    if (!delivered || now - s.endAt < 480) {
-      c.save();
-      c.translate(px, py);
-      if (s.phase === 'flying')
-        c.rotate(Math.max(-0.28, Math.min(0.28, -current.flight.vy * 0.026)));
-      if (loaded(courier)) {
-        const width = (courierHeight * courier.naturalWidth) / courier.naturalHeight;
-        // 긴 귀는 히트 영역에서 제외하고 발을 물리 반지름의 아래쪽에 맞춘다.
-        c.drawImage(courier, -width / 2, -courierHeight + X(Physics.radius), width, courierHeight);
-      } else {
-        box(c, -16, -19, 32, 38, 14, '#fffbed', '#526565');
-        text(c, '✉', 0, 7, 15, '#5c7490', 'center');
-      }
-      c.restore();
-    }
-    line(c, [pouch, [ax + 18, ay - 6]], '#795452', 4);
-    for (const b of s.bits) {
-      const age = (now - b.time) / 1000;
-      if (age >= 0.65) continue;
-      c.save();
-      c.globalAlpha = 1 - age / 0.65;
-      c.translate(X(b.x) + b.dx * age, Y(b.y) + b.dy * age + 170 * age * age);
-      c.rotate(b.dx * age * 0.07);
-      box(c, -3, -2, 7, 4, 1, '#bb8553');
-      c.restore();
-    }
 
-    c.restore();
+  function drawRabbit(ctx, view, x, y, rotation, compression = 0) {
+    const px = view.X(x), py = view.Y(y), unit = view.factor / 35;
+    const h = 66 * unit * (1 - compression);
+    const width = ready(rabbit) ? h * rabbit.naturalWidth / rabbit.naturalHeight : h * .64;
+    shadow(ctx,view,x,y,width);
+    ctx.save();
+    ctx.translate(px,py);
+    ctx.rotate(rotation);
+    if (ready(rabbit)) ctx.drawImage(rabbit,-width/2,-h+12*unit,width,h);
+    else circle(ctx,0,0,12*unit,'#fff0b2','#6a543f');
+    ctx.restore();
   }
-  return { draw, X, Y, W, H, maxPull };
+
+  function sling(ctx, world, view, input, spring) {
+    const { x,y } = world.stage.start;
+    const px = view.X(x), py = view.Y(y) + spring;
+    const p = input?.pull ?? { x, y };
+    const hx = view.X(p.x), hy = view.Y(p.y);
+    const ratio = view.zoom;
+    const left = [px-17*ratio,py-1*ratio], right = [px+16*ratio,py-7*ratio];
+    const frame = [[px,view.Y(0)],[px,py+19*ratio],left];
+    const fork = [[px,py+19*ratio],right];
+    line(ctx,frame,'#705241',11*ratio);
+    line(ctx,frame,'#c28d65',7*ratio);
+    line(ctx,fork,'#705241',11*ratio);
+    line(ctx,fork,'#c28d65',7*ratio);
+    line(ctx,[left,[hx,hy]],'#805650',5*ratio);
+    if (world.phase==='ready') drawRabbit(ctx,view,p.x,p.y,input?.angle ? -.09 : 0,(input?.speed ?? 0)/ChaosWorld.MAX_SPEED*.15);
+    line(ctx,[[hx,hy],right],'#9e665a',4*ratio);
+  }
+
+  function trace(ctx, view, path, color, pattern) {
+    line(ctx,path.map(({x,y}) => [view.X(x),view.Y(y)]),color,2.5,pattern);
+  }
+
+  function colorsFor(effect) {
+    return effect.type === 'collect' ? ['#f5bf62','#fff3bb'] : effect.material === 'wood'
+      ? ['#ae7750','#eac093'] : ['#839998','#c2cfbc'];
+  }
+
+  function particles(ctx, view, effects, now) {
+    effects.forEach(effect => {
+      const age=(now-effect.at)/1000;
+      const x=view.X(effect.x),y=view.Y(effect.y);
+      if (effect.type==='dash') {
+        for (let i=0;i<4;i++) {
+          const distance=(14+i*10)*view.zoom;
+          const dx=Math.cos(effect.angle)*distance,dy=-Math.sin(effect.angle)*distance;
+          line(ctx,[[x-dx,y-dy+i*4],[x-dx-16*view.zoom,y-dy+i*4]],'#fff3c8',3);
+        }
+        return;
+      }
+      ctx.save();
+      ctx.globalAlpha=clamp(1-age/.66,0,1);
+      const colors=colorsFor(effect);
+      if(effect.type==='collect')caption(ctx,effect.chain>1?'연쇄 ×'+effect.chain:'+100',x,y-22-age*40,18,'#9c592e');
+      for(let i=0;i<7;i++) {
+        const angle=i*2.39, length=age*(35+i*11);
+        ctx.save();
+        ctx.translate(x+Math.cos(angle)*length,y+Math.sin(angle)*length+125*age*age);
+        ctx.rotate(i+age*5);
+        rounded(ctx,-3,-2,6,4,1,colors[i%2]);
+        ctx.restore();
+      }
+      ctx.restore();
+    });
+  }
+
+  function draw(ctx, world, visuals, now) {
+    const { view, input, trail, effects, released, shake, guide } = visuals;
+    background(ctx,view);
+    const shaking = Math.max(0, shake - now) / 140;
+    ctx.save();
+    ctx.translate(Math.sin(now*.15)*3*shaking, Math.cos(now*.09)*2*shaking);
+    field(ctx,view,world.stage);
+    if (trail && visuals.previous) trace(ctx,view,visuals.previous.path,'#425b83a8',[6,8]);
+    if (guide.length) trace(ctx,view,guide,'#3c715c',[2,8]);
+    for(const object of world.objects) drawBody(ctx,view,object);
+    for(const item of world.parcels) drawParcel(ctx,view,item);
+    const spring = Math.max(0,1-(now-released)/260)*Math.sin((now-released)/26)*5;
+    sling(ctx,world,view,input,spring);
+    const active=world.active;
+    if(active && !active.end) {
+      const path=active.path;
+      const body=active.body;
+      if(active.dashTick !== null && active.tick-active.dashTick < 20) {
+        for(let i=5;i<16;i+=4) {
+          const point=path.at(-i);
+          if (!point) continue;
+          ctx.save();ctx.globalAlpha=.16;drawRabbit(ctx,view,point.x,point.y,body.angle);ctx.restore();
+        }
+      }
+      drawRabbit(ctx,view,ChaosWorld.xOf(body),ChaosWorld.yOf(body),
+        clamp(Math.atan2(-active.velocity.vy,active.velocity.vx),-.65,.65));
+    }
+    particles(ctx,view,effects,now);
+    ctx.restore();
+  }
+
+  return { W,H,maxPull,camera,updateCamera,draw };
 })();

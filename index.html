@@ -4,13 +4,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>바람새 우편국 — 치이카와 마을편</title>
+    <title>우사기의 배달 대소동</title>
     <link rel="stylesheet" href="src/style.css" />
   </head>
   <body>
     <header>
       <div class="top">
-        <button id="homeBtn" class="brand"><span>✉</span> 바람새 우편국</button>
+        <button id="homeBtn" class="brand"><span>✉</span> 우사기의 배달 대소동</button>
         <nav aria-label="주 메뉴">
           <button data-nav="home" class="active">우편국</button>
           <button data-nav="map">배달 지도</button>
@@ -24,9 +24,9 @@
         <div class="postcard">
           <div class="intro">
             <span class="kicker">VILLAGE AIR MAIL</span>
-            <h1>바람새 우편국<span>치이카와 마을편</span></h1>
-            <p>바람을 읽고, 새총을 당겨요.<br />우사기와 함께 마을에 편지를 전해 주세요.</p>
-            <button id="startBtn" class="primary">✉　첫 배달 시작</button>
+            <h1>우사기의 배달 대소동<span>치이카와 마을편</span></h1>
+            <p>바람을 읽고, 새총을 당겨요.<br />새총으로 구조물을 무너뜨리고 꾸러미를 모두 모으세요.</p>
+            <button id="startBtn" class="primary">✉　배달 시작</button>
           </div>
           <div class="picture">
             <img
@@ -79,13 +79,13 @@
             <p class="kicker" id="stageNum"></p>
             <h2 id="stageTitle"></h2>
           </div>
-          <div class="pills"><span id="wind"></span><span id="attempts"></span></div>
+          <div class="pills"><span id="goals"></span><span id="attempts"></span><span id="score"></span></div>
         </div>
         <div class="field">
           <canvas
             id="world"
-            width="1080"
-            height="468"
+            width="1100"
+            height="398"
             aria-label="우사기를 뒤로 당겨 발사하는 배달 게임"
             tabindex="0"
           ></canvas>
@@ -102,7 +102,7 @@
             </div>
           </div>
         </div>
-        <div class="shot-panel" aria-label="발사 비교">
+        <details class="analysis-panel" id="analysis"><summary>발사 비교 · 물리 분석</summary><div class="shot-panel" aria-label="발사 비교">
           <div class="shot-setting">
             <label for="method">적분법</label>
             <select id="method">
@@ -112,21 +112,23 @@
           </div>
           <div class="shot-details">
             <p id="challengePlaying" hidden></p>
+            <p id="wind"></p>
             <p id="lastShot" hidden></p>
             <p id="shotOutcome" hidden></p>
             <p id="currentAim">우사기를 당기면 현재 각도와 속도가 표시돼요.</p>
             <p id="aimDifference" hidden></p>
           </div>
         </div>
-        <div class="gamebar">
+        </details>
+      <div class="gamebar">
           <p id="status" role="status"></p>
           <div class="controls">
             <label><input id="trail" type="checkbox" checked /> 지난 궤적</label
-            ><button id="demo">시범 발사</button><button id="restart">처음부터</button>
+            ><button id="dash" class="dash" disabled>⚡ 돌진 대기</button><button id="demo">시범 발사</button><button id="restart">처음부터</button>
           </div>
         </div>
         <p class="help">
-          우사기를 누른 채 왼쪽 아래로 당기세요. 방향키로 각도와 속도를 조절하고 Space로 발사할 수도
+          우사기를 뒤로 당겨 발사하세요. 공중에서 클릭 또는 Space로 한 번 돌진합니다. 방향키로 각도와 속도를 조절하고 Space로 발사할 수도
           있어요.
         </p>
       </section>
@@ -152,17 +154,20 @@
           </div>
         </div>
       </section>
-      <footer><span>✉　바람새 우편국</span><span>EE370 SOFTWARE LAB　·　오유빈</span></footer>
+      <footer><span>✉　우사기의 배달 대소동</span><span>EE370 SOFTWARE LAB　·　오유빈</span></footer>
     </main>
-    <script src="data/stages.js"></script>
+    <script src="vendor/matter.min.js"></script>
+    <script src="data/chaos-stages.js"></script>
+    <script src="data/chaos-replays.js"></script>
     <script src="data/conditions.js"></script>
     <script src="src/physics.js"></script>
-    <script src="src/challenge.js"></script>
+    <script src="src/chaos-world.js"></script>
     <script src="src/flight-record.js"></script>
     <script src="src/audio.js"></script>
     <script src="src/experiments.js"></script>
     <script src="src/render.js"></script>
     <script src="src/lab.js"></script>
+    <script src="src/chaos-input.js"></script>
     <script src="src/game.js"></script>
   </body>
 </html>

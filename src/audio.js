@@ -1,7 +1,7 @@
 // [과제 목적] 사인파 합성 효과음을 재생하고 같은 표본을 PCM WAV로 저장한다.
 const Sound=(()=>{
   const rate=44100;
-  const presets={launch:{length:.32,from:340,to:970},hit:{length:.16,from:185,to:55},success:{length:.78,notes:[523.25,659.25,783.99]}};
+  const presets={wood:{length:.11,from:270,to:85},stone:{length:.13,from:156,to:52},dash:{length:.17,from:470,to:1220},collect:{length:.24,from:580,to:980},launch:{length:.32,from:340,to:970},hit:{length:.16,from:185,to:55},success:{length:.78,notes:[523.25,659.25,783.99]}};
   let context, muted=false;
   function samples(name) {
     const spec=presets[name],n=Math.round(rate*spec.length),pcm=new Int16Array(n);
