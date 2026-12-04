@@ -17,6 +17,7 @@ const ChaosWorld = ((P, Matter) => {
   const GROUND_STOP_SPEED = 1.25;
   const WIN_REACTION_TICKS = 72;
   const RECOVERY_SPEED = 1.18;
+  const GATE_SPEED_FACTOR = .78;
   const BASE_SCORE = 100;
   const CHAIN_SCORE = 45;
   const SAVED_SHOT_SCORE = 60;
@@ -106,6 +107,11 @@ const ChaosWorld = ((P, Matter) => {
       const aWeight = a?.material === 'stone' ? 1.7 : 1;
       chip(world, a, b, normalSpeed * bWeight * (b?.courier && world.active.dashTick !== null ? 1.16 : 1), pair.bodyA.position);
       chip(world, b, a, normalSpeed * aWeight * (a?.courier && world.active.dashTick !== null ? 1.16 : 1), pair.bodyB.position);
+      if ((a?.broken && a.yieldOnBreak && b?.courier) || (b?.broken && b.yieldOnBreak && a?.courier)) {
+        // 문짝이 깨지면 탄성 반발 대신 파단에 의한 운동 에너지 손실을 적용한다.
+        pair.isSensor = true;
+        world.active.gateLoss = true;
+      }
       if (normalSpeed > 3 && (a?.courier || b?.courier || (a && b))) {
         const actor = a?.courier ? b : a;
         const midpoint = { x: (pair.bodyA.position.x + pair.bodyB.position.x) / 2,
@@ -158,7 +164,7 @@ const ChaosWorld = ((P, Matter) => {
     world.active = {
       body, aim, velocity: P.input(aim.angle, aim.speed), tick: 0, dashTick: null, recovered: 0, events: [],
       path, calm: 0, wait: 0, end: null, allCollectedAt: null, shot: ++world.shots, integration: { ...world.integration },
-      wind: world.stage.wind, zone: world.stage.zone ? { ...world.stage.zone } : null,
+      endTick: null, gateLoss: false, wind: world.stage.wind, zone: world.stage.zone ? { ...world.stage.zone } : null,
     };
     world.phase = 'flight';
     Composite.add(world.engine.world, body);
@@ -200,6 +206,11 @@ const ChaosWorld = ((P, Matter) => {
     // 이번 틱에서 물체와 교환한 충격량만 다음 틱의 적분 속도에 더한다.
     shot.velocity.vx = next.vx + response.x * BASE_HZ / SCALE - drift.vx;
     shot.velocity.vy = next.vy - response.y * BASE_HZ / SCALE - drift.vy;
+    if (shot.gateLoss) {
+      shot.velocity.vx *= GATE_SPEED_FACTOR;
+      shot.velocity.vy *= GATE_SPEED_FACTOR;
+      shot.gateLoss = false;
+    }
     const position = { x: xOf(shot.body), y: yOf(shot.body) };
     shot.path.push({ ...position, t: shot.tick * dt });
     if (position.x < -.7 || position.x > WIDTH + .7 || position.y < -1 || position.y > 19) endFlight(world, shot, '화면 이탈');
@@ -211,6 +222,7 @@ const ChaosWorld = ((P, Matter) => {
 
   function endFlight(world, shot, reason) {
     shot.end = reason;
+    shot.endTick = shot.tick;
     Composite.remove(world.engine.world, shot.body);
     world.phase = 'settling';
   }
@@ -219,7 +231,7 @@ const ChaosWorld = ((P, Matter) => {
     if (!shot.end) endFlight(world, shot, '꾸러미 회수 완료');
     world.previous = {
       shot: shot.shot, aim: shot.aim, dashTick: shot.dashTick, integration: shot.integration,
-      wind: shot.wind, zone: shot.zone, end: shot.end, outcome, recovered: shot.recovered,
+      wind: shot.wind, zone: shot.zone, end: shot.end, endTick: shot.endTick, outcome, recovered: shot.recovered,
       events: shot.events, path: shot.path, settleTicks: shot.wait,
     };
     world.replays.push(world.previous);
@@ -282,8 +294,8 @@ const ChaosWorld = ((P, Matter) => {
         id, broken: Boolean(broken), hp: Number.isFinite(hp) ? round(hp) : null,
         x: round(xOf(body)), y: round(yOf(body)), angle: round(body.angle),
       })),
-      replays: world.replays.map(({ aim, dashTick, integration, end, outcome, settleTicks, events }) =>
-        ({ aim, dashTick, integration, end, outcome, settleTicks, events })),
+      replays: world.replays.map(({ aim, dashTick, integration, end, endTick, outcome, settleTicks, events }) =>
+        ({ aim, dashTick, integration, end, endTick, outcome, settleTicks, events })),
     };
   }
 

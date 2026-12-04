@@ -102,6 +102,11 @@ const Painter = (() => {
       line(ctx, [[x-3,y-5],[x,y],[x+4,y-8]], '#82a267', 1.4);
       if (i % 5 === 0) circle(ctx,x+4,y-8,2.5,'#ffe9ba');
     }
+    if(stage.dashGuide) {
+      const x=view.X(stage.dashGuide);
+      rounded(ctx,x-13,floor+12,26,23,5,'#f9dfa0','#a78e5e',1.5);
+      caption(ctx,'⚡',x,floor+29,14,'#7e5435');
+    }
     if (!stage.zone) return;
     const { x, y, w, h, wx } = stage.zone;
     const start = view.X(x), end = view.X(x+w);

@@ -49,7 +49,7 @@
         <section class="challenge-card" aria-labelledby="challengeTitle">
           <div>
             <h3 id="challengeTitle">바람 도전</h3>
-            <p>같은 코드로 같은 마을과 바람에서 배달할 수 있어요.</p>
+            <p>같은 코드로 같은 구조물과 바람에서 대결해요.</p>
           </div>
           <div class="challenge-input">
             <label for="challengeMethod">새 도전 방식</label>
@@ -66,7 +66,7 @@
               maxlength="12"
               spellcheck="false"
               autocomplete="off"
-              placeholder="W1-E-0000000"
+              placeholder="W2-E-0000000"
             />
             <button id="challengePlay" class="primary">코드로 시작</button>
           </form>
@@ -79,7 +79,7 @@
             <p class="kicker" id="stageNum"></p>
             <h2 id="stageTitle"></h2>
           </div>
-          <div class="pills"><span id="goals"></span><span id="attempts"></span><span id="score"></span></div>
+          <div class="pills"><span id="goals"></span><span id="best" hidden></span><span id="attempts"></span><span id="score"></span></div>
         </div>
         <div class="field">
           <canvas
@@ -162,6 +162,7 @@
     <script src="data/conditions.js"></script>
     <script src="src/physics.js"></script>
     <script src="src/chaos-world.js"></script>
+    <script src="src/chaos-challenge.js"></script>
     <script src="src/flight-record.js"></script>
     <script src="src/audio.js"></script>
     <script src="src/experiments.js"></script>

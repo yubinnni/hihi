@@ -17,6 +17,7 @@
   let accumulator = 0;
   let method = 'euler';
   let muted = false;
+  let challengeGeneration = 0;
   let scores = {};
 
   try { scores = JSON.parse(localStorage.getItem(recordKey)) ?? {}; } catch {}
@@ -58,6 +59,9 @@
 
   function show(name) {
     controls.cancel();
+    challengeGeneration++;
+    setChallengeBusy(false);
+    $('challengeStatus').hidden=true;
     scene = name;
     accumulator = 0;
     lastFrame = 0;
@@ -91,6 +95,7 @@
     if (!state || state.world.phase !== 'ready') return;
     state.input = input;
     state.guide = input?.speed ? W.guide(state.world,input) : [];
+    $('method').disabled=Boolean(state.challenge || state.demo || state.world.shots || input);
     if (input && !$('analysis').open) message('조준 ' + FlightRecord.aimLabel(input) + ' · 놓으면 날아가요.');
     else if (!input) message(state.world.previous ? '지난 궤적을 보고 다음 발을 조준하세요.' : state.world.stage.hint);
     if ($('analysis').open) analysis();
@@ -145,6 +150,8 @@
     $('goals').textContent = '꾸러미 ' + count + ' / ' + world.parcels.length;
     $('attempts').textContent = '발사 ' + (W.LIMIT-world.shots) + '회';
     $('score').textContent = world.score + '점';
+    $('best').hidden = !state.challenge;
+    $('best').textContent = '최고 ' + previousBest(state) + '점';
     $('wind').textContent = '바람 ' + (world.stage.wind>0?'+':'') + world.stage.wind + ' m/s · 120 Hz';
     const active = world.active;
     const canDash = W.canDash(world);
@@ -185,6 +192,10 @@
     for (let i=state.processed;i<shot.events.length;i++) effect(shot.events[i],shot,now);
     const changed = state.processed !== shot.events.length;
     state.processed=shot.events.length;
+    if (wasAirborne && !shot.end && shot.dashTick===null && world.stage.dashGuide &&
+      W.xOf(shot.body) >= world.stage.dashGuide-.65 && W.xOf(shot.body) <= world.stage.dashGuide+.65) {
+      message('⚡ 지금 클릭 또는 Space로 돌진!');
+    }
     if (wasAirborne && shot.end && world.active) message('구조물과 공의 움직임을 기다리는 중…');
     if (changed || shot.tick%6===0 || !world.active) refresh();
     if (world.active) return;
@@ -283,10 +294,53 @@
   }
   $('demo').onclick=()=>{
     if(state.world.phase!=='ready' || state.demo)return;
-    const sequence=state.challenge?.actions ?? ChaosReplays[state.world.stage.id][0];
-    player=state;
+    const sequence=state.challenge?.actions ?? ChaosReplays[state.world.stage.id][0].actions;
+    player={...state};
     start(state.world.stage,state.challenge,sequence);
   };
+  function setChallengeBusy(busy) {
+    for(const id of ['challengeNew','challengePlay','challengeCode','challengeMethod'])$(id).disabled=busy;
+  }
+
+  function challengeStatus(text) {
+    $('challengeStatus').hidden=false;
+    $('challengeStatus').textContent=text;
+  }
+
+  function openChallenge(code) {
+    const config=ChaosChallenge.parse(code);
+    if(!config) {
+      challengeStatus('이 버전은 W2 도전 코드를 사용해요. 예: W2-E-0000000');
+      return;
+    }
+    $('challengeCode').value=config.code;
+    setChallengeBusy(true);
+    challengeStatus('이 바람의 퍼즐을 실제 물리로 풀고 있어요…');
+    const iterator=ChaosChallenge.generate(config);
+    const generation=++challengeGeneration;
+    function batch() {
+      if(generation!==challengeGeneration)return;
+      const limit=performance.now()+6;
+      do {
+        const next=iterator.next();
+        if (!next.done)continue;
+        setChallengeBusy(false);
+        if(next.value)start(next.value.stage,next.value);
+        else challengeStatus('배달 가능한 도전을 만들지 못했어요.');
+        return;
+      } while(performance.now()<limit);
+      setTimeout(batch,0);
+    }
+    setTimeout(batch,0);
+  }
+
+  $('challengeForm').onsubmit=event=>{
+    event.preventDefault();
+    openChallenge($('challengeCode').value);
+  };
+  $('challengeNew').onclick=()=>openChallenge(ChaosChallenge.encode(
+    crypto.getRandomValues(new Uint32Array(1))[0],$('challengeMethod').value));
+
   $('advance').onclick=()=>{
     if(state.demo && player){backToPlayer();return;}
     if(!state.challenge && state.world.phase==='won' && state.world.stage.id<ChaosStages.length)start(ChaosStages[state.world.stage.id]);
