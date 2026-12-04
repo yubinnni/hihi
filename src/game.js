@@ -214,7 +214,8 @@
         : canDash
           ? '⚡ 돌진!'
           : '⚡ 돌진 대기';
-    $('demo').disabled = Boolean(demo) || world.phase !== 'ready' || !ChaosReplays[world.stage.id];
+    $('demo').textContent = demo ? '내 판으로 복귀' : '시범 발사';
+    $('demo').disabled = !demo && (world.phase !== 'ready' || !ChaosReplays[world.stage.id]);
     $('restart').disabled = Boolean(demo);
     $('method').disabled = Boolean(state.challenge || demo || world.shots || state.input);
     if ($('analysis').open) analysis();
@@ -355,7 +356,7 @@
     requestAnimationFrame(frame);
   }
 
-  const controls = ChaosInput.bind(canvas, () => (scene === 'game' ? state : null), {
+  const controls = ChaosInput.bind(canvas, () => (scene === 'game' && !state?.demo ? state : null), {
     aim: setAim,
     launch,
     dash,
@@ -388,7 +389,11 @@
     canvas.focus({ preventScroll: true });
   }
   $('demo').onclick = () => {
-    if (state.world.phase !== 'ready' || state.demo) return;
+    if (state.demo && player) {
+      backToPlayer();
+      return;
+    }
+    if (state.world.phase !== 'ready') return;
     const sequence = state.challenge?.actions ?? ChaosReplays[state.world.stage.id][0].actions;
     player = { ...state };
     start(state.world.stage, state.challenge, sequence);
