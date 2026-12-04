@@ -121,8 +121,40 @@ def plot_wave():
     save(fig, "launch_waveform.png")
 
 
+def plot_chaos_dash():
+    data = ROOT / "chaos_dash_experiment.csv"
+    if not data.is_file():
+        return
+    with data.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    speeds = sorted({int(row["speedMps"]) for row in rows})
+    dashes = ["none", "12", "40", "70"]
+    matrices = [[[int(next(row[field] for row in rows if int(row["speedMps"]) == speed
+                          and row["requestedDashTick"] == dash)) for speed in speeds]
+                  for dash in dashes] for field in ["collected", "destroyed"]]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4), layout="constrained")
+    for ax, values, title, colors, limit in zip(
+        axes, matrices, ["Parcels recovered", "Gate destroyed"],
+        ["YlGn", "YlOrBr"], [2, 1],
+    ):
+        heat = ax.imshow(values, cmap=colors, vmin=0, vmax=limit + .45, aspect="auto")
+        fig.colorbar(heat, ax=ax, ticks=range(limit + 1), shrink=.85)
+        ax.set_xticks(range(len(speeds)), speeds)
+        ax.set_yticks(range(len(dashes)), ["None", "12", "40", "70"])
+        ax.set_xlabel("Initial speed (m/s)")
+        ax.set_ylabel("Dash command tick at 120 Hz")
+        ax.set_title(title, weight="bold", loc="left", pad=10)
+        for y, row in enumerate(values):
+            for x, value in enumerate(row):
+                ax.text(x, y, str(value), ha="center", va="center",
+                        color="white" if value == limit else INK, weight="bold")
+    fig.suptitle("Stage 3 | 10° launch into a -1.5 m/s headwind", fontsize=16, weight="bold")
+    save(fig, "chaos_dash_conditions.png")
+
+
 if __name__ == "__main__":
     plot_a()
     plot_b()
     plot_wind()
     plot_wave()
+    plot_chaos_dash()

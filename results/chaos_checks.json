@@ -1,0 +1,2704 @@
+{
+  "runtime": "v24.22.3",
+  "platform": "linux x64",
+  "processor": "AMD EPYC 9V74 80-Core Processor",
+  "engine": "Matter.js 0.20.0",
+  "physicsHz": 120,
+  "routes": [
+    {
+      "method": "euler",
+      "name": "받침 → 판자 → 돌 공",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 10,
+          "speed": 17
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "돌 공",
+          "x": 16.5,
+          "y": 0.49,
+          "tick": 397,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "돌 공",
+          "x": 18.35,
+          "y": 0.49,
+          "tick": 534,
+          "chain": 2
+        }
+      ],
+      "result": {
+        "stage": 1,
+        "phase": "won",
+        "shots": 1,
+        "score": 365,
+        "breaks": 1,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "받침",
+            "broken": true,
+            "hp": -8.98235,
+            "x": 14.25,
+            "y": 1.12,
+            "angle": 0
+          },
+          {
+            "id": "판자",
+            "broken": false,
+            "hp": 28,
+            "x": 12.07527,
+            "y": 1.35537,
+            "angle": 0.48313
+          },
+          {
+            "id": "돌 공",
+            "broken": false,
+            "hp": null,
+            "x": 18.17242,
+            "y": 0.57778,
+            "angle": 9.63806
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 10,
+              "speed": 17
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "착지 후 정지",
+            "endTick": 272,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 334,
+            "events": [
+              {
+                "type": "break",
+                "id": "받침",
+                "by": "우사기",
+                "material": "wood",
+                "x": 14.25,
+                "y": 1.12,
+                "strength": 13.982354673756618,
+                "tick": 79
+              },
+              {
+                "type": "hit",
+                "id": "받침",
+                "material": "wood",
+                "x": 13.933886960160622,
+                "y": 1.197164666865355,
+                "strength": 13.982354673756618,
+                "tick": 79
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 13.932116509570431,
+                "y": -0.3268499114282629,
+                "strength": 4.638675463450707,
+                "tick": 111
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "돌 공",
+                "x": 16.5,
+                "y": 0.49,
+                "tick": 397,
+                "chain": 1
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "돌 공",
+                "x": 18.35,
+                "y": 0.49,
+                "tick": 534,
+                "chain": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "euler",
+      "name": "아래부터 회수",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 4,
+          "speed": 18.5
+        },
+        {
+          "angle": 14,
+          "speed": 23
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "우사기",
+          "x": 9.55,
+          "y": 0.53,
+          "tick": 43,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "우사기",
+          "x": 20.65,
+          "y": 2.73,
+          "tick": 97,
+          "chain": 1
+        }
+      ],
+      "result": {
+        "stage": 2,
+        "phase": "won",
+        "shots": 2,
+        "score": 260,
+        "breaks": 1,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "낮은 벽",
+            "broken": false,
+            "hp": null,
+            "x": 10.75,
+            "y": 0.44,
+            "angle": 0
+          },
+          {
+            "id": "창고 받침",
+            "broken": true,
+            "hp": -3.11534,
+            "x": 14.46137,
+            "y": 0.87917,
+            "angle": 0
+          },
+          {
+            "id": "위 상자",
+            "broken": false,
+            "hp": 8.72566,
+            "x": 15.22619,
+            "y": 0.41951,
+            "angle": -1.57134
+          },
+          {
+            "id": "선반",
+            "broken": false,
+            "hp": null,
+            "x": 21.3,
+            "y": 1.13,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 4,
+              "speed": 18.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "착지 후 정지",
+            "endTick": 167,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 184,
+            "events": [
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "우사기",
+                "x": 9.55,
+                "y": 0.53,
+                "tick": 43,
+                "chain": 1
+              },
+              {
+                "type": "break",
+                "id": "창고 받침",
+                "by": "우사기",
+                "material": "wood",
+                "x": 14.45,
+                "y": 0.8785365157735213,
+                "strength": 10.115338828576634,
+                "tick": 83
+              },
+              {
+                "type": "hit",
+                "id": "창고 받침",
+                "material": "wood",
+                "x": 14.081227068796869,
+                "y": 0.9845537527008161,
+                "strength": 10.115338828576634,
+                "tick": 83
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 14.669893232818321,
+                "y": -0.32568173540198103,
+                "strength": 3.876971912662514,
+                "tick": 117
+              },
+              {
+                "type": "damage",
+                "id": "위 상자",
+                "by": "우사기",
+                "material": "wood",
+                "x": 14.637756842828649,
+                "y": 1.168817027657796,
+                "strength": 3.8594012451278794,
+                "tick": 145
+              },
+              {
+                "type": "hit",
+                "id": "위 상자",
+                "material": "wood",
+                "x": 14.729263574935171,
+                "y": 0.7735095745942491,
+                "strength": 3.8594012451278794,
+                "tick": 145
+              },
+              {
+                "type": "damage",
+                "id": "위 상자",
+                "by": "지면",
+                "material": "wood",
+                "x": 15.331871910546388,
+                "y": 0.4877688892244884,
+                "strength": 3.4149435919342466,
+                "tick": 226
+              }
+            ]
+          },
+          {
+            "aim": {
+              "angle": 14,
+              "speed": 23
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 97,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "우사기",
+                "x": 20.65,
+                "y": 2.73,
+                "tick": 97,
+                "chain": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "euler",
+      "name": "위부터 회수",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 14,
+          "speed": 23
+        },
+        {
+          "angle": 4,
+          "speed": 18.5
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "우사기",
+          "x": 20.65,
+          "y": 2.73,
+          "tick": 99,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "우사기",
+          "x": 9.55,
+          "y": 0.53,
+          "tick": 43,
+          "chain": 1
+        }
+      ],
+      "result": {
+        "stage": 2,
+        "phase": "won",
+        "shots": 2,
+        "score": 260,
+        "breaks": 0,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "낮은 벽",
+            "broken": false,
+            "hp": null,
+            "x": 10.75,
+            "y": 0.44,
+            "angle": 0
+          },
+          {
+            "id": "창고 받침",
+            "broken": false,
+            "hp": 7,
+            "x": 14.44971,
+            "y": 0.87935,
+            "angle": 0.00033
+          },
+          {
+            "id": "위 상자",
+            "broken": false,
+            "hp": 16,
+            "x": 14.45577,
+            "y": 2.17871,
+            "angle": -0.00001
+          },
+          {
+            "id": "선반",
+            "broken": false,
+            "hp": null,
+            "x": 21.3,
+            "y": 1.13,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 14,
+              "speed": 23
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "화면 이탈",
+            "endTick": 322,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "우사기",
+                "x": 20.65,
+                "y": 2.73,
+                "tick": 99,
+                "chain": 1
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 20.818436700967464,
+                "y": -0.33046938139054016,
+                "strength": 6.3554796399838915,
+                "tick": 217
+              }
+            ]
+          },
+          {
+            "aim": {
+              "angle": 4,
+              "speed": 18.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 43,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "우사기",
+                "x": 9.55,
+                "y": 0.53,
+                "tick": 43,
+                "chain": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "euler",
+      "name": "가까이 다가가서 돌진",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 10,
+          "speed": 20,
+          "dashTick": 40
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "우사기",
+          "x": 15.65,
+          "y": 1.28,
+          "tick": 66,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "우사기",
+          "x": 17.05,
+          "y": 1.08,
+          "tick": 75,
+          "chain": 2
+        }
+      ],
+      "result": {
+        "stage": 3,
+        "phase": "won",
+        "shots": 1,
+        "score": 365,
+        "breaks": 1,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "대문",
+            "broken": true,
+            "hp": -6.70309,
+            "x": 13.7,
+            "y": 2.09,
+            "angle": 0
+          },
+          {
+            "id": "꾸러미 받침",
+            "broken": false,
+            "hp": null,
+            "x": 17.1,
+            "y": 0.24,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 10,
+              "speed": 20
+            },
+            "dashTick": 40,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 75,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "dash",
+                "id": "우사기",
+                "x": 9.80606427411834,
+                "y": 2.0896252609379027,
+                "tick": 40
+              },
+              {
+                "type": "break",
+                "id": "대문",
+                "by": "우사기",
+                "material": "wood",
+                "x": 13.7,
+                "y": 2.09,
+                "strength": 30.703093098162057,
+                "tick": 54
+              },
+              {
+                "type": "hit",
+                "id": "대문",
+                "material": "wood",
+                "x": 13.316630823369474,
+                "y": 2.0604705571749102,
+                "strength": 26.46818370531212,
+                "tick": 54
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "우사기",
+                "x": 15.65,
+                "y": 1.28,
+                "tick": 66,
+                "chain": 1
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "우사기",
+                "x": 17.05,
+                "y": 1.08,
+                "tick": 75,
+                "chain": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "euler",
+      "name": "멈춤쇠로 돌 공 풀기",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 34,
+          "speed": 20.5
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "경사로 돌 공",
+          "x": 23.25,
+          "y": 0.49,
+          "tick": 674,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "경사로 돌 공",
+          "x": 24.95,
+          "y": 0.49,
+          "tick": 758,
+          "chain": 2
+        }
+      ],
+      "result": {
+        "stage": 4,
+        "phase": "won",
+        "shots": 1,
+        "score": 365,
+        "breaks": 1,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "경사로",
+            "broken": false,
+            "hp": null,
+            "x": 15.5,
+            "y": 2.25,
+            "angle": 0.39
+          },
+          {
+            "id": "멈춤쇠",
+            "broken": true,
+            "hp": -5.46588,
+            "x": 13.7,
+            "y": 4.58,
+            "angle": 0
+          },
+          {
+            "id": "경사로 돌 공",
+            "broken": false,
+            "hp": null,
+            "x": 25.22417,
+            "y": 0.54799,
+            "angle": 23.65027
+          },
+          {
+            "id": "낮은 턱",
+            "broken": false,
+            "hp": null,
+            "x": 17.85,
+            "y": 0.19,
+            "angle": 0
+          },
+          {
+            "id": "돌다리",
+            "broken": false,
+            "hp": null,
+            "x": 22.04,
+            "y": 2.61,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 34,
+              "speed": 20.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "비행 시간 종료",
+            "endTick": 520,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 310,
+            "events": [
+              {
+                "type": "break",
+                "id": "멈춤쇠",
+                "by": "우사기",
+                "material": "wood",
+                "x": 13.7,
+                "y": 4.58,
+                "strength": 11.465880394421015,
+                "tick": 73
+              },
+              {
+                "type": "hit",
+                "id": "멈춤쇠",
+                "material": "wood",
+                "x": 13.43367688070242,
+                "y": 5.429525120298974,
+                "strength": 11.465880394421015,
+                "tick": 73
+              },
+              {
+                "type": "hit",
+                "id": "경사로",
+                "material": "stone",
+                "x": 15.890360284090164,
+                "y": 2.3827612814494175,
+                "strength": 10.081640919468436,
+                "tick": 341
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 17.78746524636034,
+                "y": -0.31555987297830007,
+                "strength": 3.840667838606162,
+                "tick": 496
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "경사로 돌 공",
+                "x": 23.25,
+                "y": 0.49,
+                "tick": 674,
+                "chain": 1
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "경사로 돌 공",
+                "x": 24.95,
+                "y": 0.49,
+                "tick": 758,
+                "chain": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "euler",
+      "name": "바람길을 넘어 선반 공격",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 30,
+          "speed": 18
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "우사기",
+          "x": 19.3,
+          "y": 2.8,
+          "tick": 313,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "우사기",
+          "x": 21.07,
+          "y": 2.7,
+          "tick": 328,
+          "chain": 2
+        }
+      ],
+      "result": {
+        "stage": 5,
+        "phase": "won",
+        "shots": 1,
+        "score": 365,
+        "breaks": 0,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "높은 돌담",
+            "broken": false,
+            "hp": null,
+            "x": 13.55,
+            "y": 2.47,
+            "angle": 0
+          },
+          {
+            "id": "높은 선반",
+            "broken": false,
+            "hp": null,
+            "x": 20.5,
+            "y": 1.08,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 30,
+              "speed": 18
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 328,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "hit",
+                "id": "높은 돌담",
+                "material": "stone",
+                "x": 13.107631791159895,
+                "y": 3.7442677233694863,
+                "strength": 12.006632549352032,
+                "tick": 74
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "우사기",
+                "x": 19.3,
+                "y": 2.8,
+                "tick": 313,
+                "chain": 1
+              },
+              {
+                "type": "hit",
+                "id": "높은 선반",
+                "material": "stone",
+                "x": 20.411994870511815,
+                "y": 1.7931643659085346,
+                "strength": 9.272049623529451,
+                "tick": 328
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "우사기",
+                "x": 21.07,
+                "y": 2.7,
+                "tick": 328,
+                "chain": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "euler",
+      "name": "받침 돌파와 선반 공략",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 10,
+          "speed": 17
+        },
+        {
+          "angle": 24,
+          "speed": 19.5
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "돌 공",
+          "x": 16.5,
+          "y": 0.49,
+          "tick": 397,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "돌 공",
+          "x": 18.35,
+          "y": 0.49,
+          "tick": 534,
+          "chain": 2
+        },
+        {
+          "type": "collect",
+          "id": "C",
+          "by": "우사기",
+          "x": 23.15,
+          "y": 2.74,
+          "tick": 146,
+          "chain": 1
+        }
+      ],
+      "result": {
+        "stage": 6,
+        "phase": "won",
+        "shots": 2,
+        "score": 405,
+        "breaks": 1,
+        "recovered": [
+          "A",
+          "B",
+          "C"
+        ],
+        "objects": [
+          {
+            "id": "받침",
+            "broken": true,
+            "hp": -8.98235,
+            "x": 14.25,
+            "y": 1.12,
+            "angle": 0
+          },
+          {
+            "id": "판자",
+            "broken": false,
+            "hp": 28,
+            "x": 12.07527,
+            "y": 1.35537,
+            "angle": 0.48313
+          },
+          {
+            "id": "돌 공",
+            "broken": false,
+            "hp": null,
+            "x": 20.49646,
+            "y": 0.57844,
+            "angle": 13.65866
+          },
+          {
+            "id": "마지막 돌 선반",
+            "broken": false,
+            "hp": null,
+            "x": 23.45,
+            "y": 1.08,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 10,
+              "speed": 17
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "착지 후 정지",
+            "endTick": 272,
+            "outcome": "연쇄 대기 한도",
+            "settleTicks": 420,
+            "events": [
+              {
+                "type": "break",
+                "id": "받침",
+                "by": "우사기",
+                "material": "wood",
+                "x": 14.25,
+                "y": 1.12,
+                "strength": 13.982354673756618,
+                "tick": 79
+              },
+              {
+                "type": "hit",
+                "id": "받침",
+                "material": "wood",
+                "x": 13.933886960160622,
+                "y": 1.197164666865355,
+                "strength": 13.982354673756618,
+                "tick": 79
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 13.932116509570431,
+                "y": -0.3268499114282629,
+                "strength": 4.638675463450707,
+                "tick": 111
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "돌 공",
+                "x": 16.5,
+                "y": 0.49,
+                "tick": 397,
+                "chain": 1
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "돌 공",
+                "x": 18.35,
+                "y": 0.49,
+                "tick": 534,
+                "chain": 2
+              }
+            ]
+          },
+          {
+            "aim": {
+              "angle": 24,
+              "speed": 19.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 146,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 72,
+            "events": [
+              {
+                "type": "collect",
+                "id": "C",
+                "by": "우사기",
+                "x": 23.15,
+                "y": 2.74,
+                "tick": 146,
+                "chain": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "euler",
+      "name": "판자 위로 넘겨 직접 회수",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 18,
+          "speed": 18.5
+        },
+        {
+          "angle": 24,
+          "speed": 19.5
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "우사기",
+          "x": 16.5,
+          "y": 0.49,
+          "tick": 289,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "우사기",
+          "x": 18.35,
+          "y": 0.49,
+          "tick": 383,
+          "chain": 2
+        },
+        {
+          "type": "collect",
+          "id": "C",
+          "by": "우사기",
+          "x": 23.15,
+          "y": 2.74,
+          "tick": 146,
+          "chain": 1
+        }
+      ],
+      "result": {
+        "stage": 6,
+        "phase": "won",
+        "shots": 2,
+        "score": 405,
+        "breaks": 0,
+        "recovered": [
+          "A",
+          "B",
+          "C"
+        ],
+        "objects": [
+          {
+            "id": "받침",
+            "broken": false,
+            "hp": 5,
+            "x": 14.25,
+            "y": 1.12,
+            "angle": 0
+          },
+          {
+            "id": "판자",
+            "broken": false,
+            "hp": 9.72626,
+            "x": 12.34998,
+            "y": 2.46463,
+            "angle": 0.00236
+          },
+          {
+            "id": "돌 공",
+            "broken": false,
+            "hp": null,
+            "x": 14.08504,
+            "y": 3.25847,
+            "angle": 1.78399
+          },
+          {
+            "id": "마지막 돌 선반",
+            "broken": false,
+            "hp": null,
+            "x": 23.45,
+            "y": 1.08,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 18,
+              "speed": 18.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "착지 후 정지",
+            "endTick": 467,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "damage",
+                "id": "판자",
+                "by": "우사기",
+                "material": "wood",
+                "x": 12.349967876907325,
+                "y": 2.4640526767806734,
+                "strength": 13.799318991332626,
+                "tick": 43
+              },
+              {
+                "type": "hit",
+                "id": "판자",
+                "material": "wood",
+                "x": 10.95339794130417,
+                "y": 2.6619038825240753,
+                "strength": 13.799318991332626,
+                "tick": 43
+              },
+              {
+                "type": "damage",
+                "id": "판자",
+                "by": "우사기",
+                "material": "wood",
+                "x": 12.349968873415483,
+                "y": 2.464045438240907,
+                "strength": 4.4744168904851405,
+                "tick": 207
+              },
+              {
+                "type": "hit",
+                "id": "판자",
+                "material": "wood",
+                "x": 13.51404113768203,
+                "y": 2.7523798451739787,
+                "strength": 4.4744168904851405,
+                "tick": 207
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "우사기",
+                "x": 16.5,
+                "y": 0.49,
+                "tick": 289,
+                "chain": 1
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 15.755232192144247,
+                "y": -0.33590226818341995,
+                "strength": 6.896618938512004,
+                "tick": 307
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "우사기",
+                "x": 18.35,
+                "y": 0.49,
+                "tick": 383,
+                "chain": 2
+              }
+            ]
+          },
+          {
+            "aim": {
+              "angle": 24,
+              "speed": 19.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "euler",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 146,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "collect",
+                "id": "C",
+                "by": "우사기",
+                "x": 23.15,
+                "y": 2.74,
+                "tick": 146,
+                "chain": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "midpoint",
+      "name": "받침 → 판자 → 돌 공",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 10,
+          "speed": 17
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "돌 공",
+          "x": 16.5,
+          "y": 0.49,
+          "tick": 402,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "돌 공",
+          "x": 18.35,
+          "y": 0.49,
+          "tick": 555,
+          "chain": 2
+        }
+      ],
+      "result": {
+        "stage": 1,
+        "phase": "won",
+        "shots": 1,
+        "score": 365,
+        "breaks": 1,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "받침",
+            "broken": true,
+            "hp": -8.62737,
+            "x": 14.25,
+            "y": 1.12,
+            "angle": 0
+          },
+          {
+            "id": "판자",
+            "broken": false,
+            "hp": 25.43306,
+            "x": 12.07527,
+            "y": 1.35537,
+            "angle": 0.48313
+          },
+          {
+            "id": "돌 공",
+            "broken": false,
+            "hp": null,
+            "x": 17.46925,
+            "y": 0.57465,
+            "angle": 8.40905
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 10,
+              "speed": 17
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "착지 후 정지",
+            "endTick": 143,
+            "outcome": "연쇄 대기 한도",
+            "settleTicks": 420,
+            "events": [
+              {
+                "type": "damage",
+                "id": "판자",
+                "by": "우사기",
+                "material": "wood",
+                "x": 12.349967873764045,
+                "y": 2.464052695350385,
+                "strength": 2.5669407230254295,
+                "tick": 47
+              },
+              {
+                "type": "break",
+                "id": "받침",
+                "by": "우사기",
+                "material": "wood",
+                "x": 14.25,
+                "y": 1.12,
+                "strength": 13.62736960947372,
+                "tick": 79
+              },
+              {
+                "type": "hit",
+                "id": "받침",
+                "material": "wood",
+                "x": 13.884889415234394,
+                "y": 0.993697685325436,
+                "strength": 13.62736960947372,
+                "tick": 79
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 14.087506600029709,
+                "y": -0.3161814026640063,
+                "strength": 5.051427944716897,
+                "tick": 92
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "돌 공",
+                "x": 16.5,
+                "y": 0.49,
+                "tick": 402,
+                "chain": 1
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "돌 공",
+                "x": 18.35,
+                "y": 0.49,
+                "tick": 555,
+                "chain": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "midpoint",
+      "name": "아래부터 회수",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 4,
+          "speed": 18.5
+        },
+        {
+          "angle": 14,
+          "speed": 23
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "우사기",
+          "x": 9.55,
+          "y": 0.53,
+          "tick": 44,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "우사기",
+          "x": 20.65,
+          "y": 2.73,
+          "tick": 97,
+          "chain": 1
+        }
+      ],
+      "result": {
+        "stage": 2,
+        "phase": "won",
+        "shots": 2,
+        "score": 260,
+        "breaks": 1,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "낮은 벽",
+            "broken": false,
+            "hp": null,
+            "x": 10.75,
+            "y": 0.44,
+            "angle": 0
+          },
+          {
+            "id": "창고 받침",
+            "broken": true,
+            "hp": -3.99329,
+            "x": 14.45637,
+            "y": 0.87917,
+            "angle": 0
+          },
+          {
+            "id": "위 상자",
+            "broken": false,
+            "hp": 8.76748,
+            "x": 15.2182,
+            "y": 0.41935,
+            "angle": -0.00016
+          },
+          {
+            "id": "선반",
+            "broken": false,
+            "hp": null,
+            "x": 21.3,
+            "y": 1.13,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 4,
+              "speed": 18.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "착지 후 정지",
+            "endTick": 141,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 195,
+            "events": [
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "우사기",
+                "x": 9.55,
+                "y": 0.53,
+                "tick": 44,
+                "chain": 1
+              },
+              {
+                "type": "break",
+                "id": "창고 받침",
+                "by": "우사기",
+                "material": "wood",
+                "x": 14.45,
+                "y": 0.8785365157735214,
+                "strength": 10.993292708417878,
+                "tick": 80
+              },
+              {
+                "type": "hit",
+                "id": "창고 받침",
+                "material": "wood",
+                "x": 14.071005335555503,
+                "y": 0.9109172884997504,
+                "strength": 10.993292708417878,
+                "tick": 80
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 14.591698287386592,
+                "y": -0.32704452804559514,
+                "strength": 3.7789165349751443,
+                "tick": 105
+              },
+              {
+                "type": "damage",
+                "id": "위 상자",
+                "by": "우사기",
+                "material": "wood",
+                "x": 14.632814141730163,
+                "y": 1.1476923998465565,
+                "strength": 4.061910506656084,
+                "tick": 140
+              },
+              {
+                "type": "hit",
+                "id": "위 상자",
+                "material": "wood",
+                "x": 14.680127789277881,
+                "y": 0.7622505533756258,
+                "strength": 4.061910506656084,
+                "tick": 140
+              },
+              {
+                "type": "damage",
+                "id": "위 상자",
+                "by": "지면",
+                "material": "wood",
+                "x": 14.974171708131312,
+                "y": 0.5530436524078205,
+                "strength": 3.170606574303146,
+                "tick": 186
+              }
+            ]
+          },
+          {
+            "aim": {
+              "angle": 14,
+              "speed": 23
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 97,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "우사기",
+                "x": 20.65,
+                "y": 2.73,
+                "tick": 97,
+                "chain": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "midpoint",
+      "name": "위부터 회수",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 14,
+          "speed": 23
+        },
+        {
+          "angle": 4,
+          "speed": 18.5
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "우사기",
+          "x": 20.65,
+          "y": 2.73,
+          "tick": 97,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "우사기",
+          "x": 9.55,
+          "y": 0.53,
+          "tick": 44,
+          "chain": 1
+        }
+      ],
+      "result": {
+        "stage": 2,
+        "phase": "won",
+        "shots": 2,
+        "score": 260,
+        "breaks": 0,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "낮은 벽",
+            "broken": false,
+            "hp": null,
+            "x": 10.75,
+            "y": 0.44,
+            "angle": 0
+          },
+          {
+            "id": "창고 받침",
+            "broken": false,
+            "hp": 7,
+            "x": 14.44971,
+            "y": 0.87937,
+            "angle": -0.00038
+          },
+          {
+            "id": "위 상자",
+            "broken": false,
+            "hp": 16,
+            "x": 14.44933,
+            "y": 2.17874,
+            "angle": -0.00075
+          },
+          {
+            "id": "선반",
+            "broken": false,
+            "hp": null,
+            "x": 21.3,
+            "y": 1.13,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 14,
+              "speed": 23
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "화면 이탈",
+            "endTick": 296,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "우사기",
+                "x": 20.65,
+                "y": 2.73,
+                "tick": 97,
+                "chain": 1
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 21.131406585904728,
+                "y": -0.31872915155237,
+                "strength": 6.342715315752299,
+                "tick": 217
+              }
+            ]
+          },
+          {
+            "aim": {
+              "angle": 4,
+              "speed": 18.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 44,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "우사기",
+                "x": 9.55,
+                "y": 0.53,
+                "tick": 44,
+                "chain": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "midpoint",
+      "name": "가까이 다가가서 돌진",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 10,
+          "speed": 20,
+          "dashTick": 40
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "우사기",
+          "x": 15.65,
+          "y": 1.28,
+          "tick": 66,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "우사기",
+          "x": 17.05,
+          "y": 1.08,
+          "tick": 75,
+          "chain": 2
+        }
+      ],
+      "result": {
+        "stage": 3,
+        "phase": "won",
+        "shots": 1,
+        "score": 365,
+        "breaks": 1,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "대문",
+            "broken": true,
+            "hp": -6.73509,
+            "x": 13.7,
+            "y": 2.09,
+            "angle": 0
+          },
+          {
+            "id": "꾸러미 받침",
+            "broken": false,
+            "hp": null,
+            "x": 17.1,
+            "y": 0.24,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 10,
+              "speed": 20
+            },
+            "dashTick": 40,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 75,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "dash",
+                "id": "우사기",
+                "x": 9.812535481066005,
+                "y": 2.104299208439342,
+                "tick": 40
+              },
+              {
+                "type": "break",
+                "id": "대문",
+                "by": "우사기",
+                "material": "wood",
+                "x": 13.7,
+                "y": 2.09,
+                "strength": 30.735092352083697,
+                "tick": 54
+              },
+              {
+                "type": "hit",
+                "id": "대문",
+                "material": "wood",
+                "x": 13.321476767871903,
+                "y": 2.070456134153136,
+                "strength": 26.495769269037673,
+                "tick": 54
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "우사기",
+                "x": 15.65,
+                "y": 1.28,
+                "tick": 66,
+                "chain": 1
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "우사기",
+                "x": 17.05,
+                "y": 1.08,
+                "tick": 75,
+                "chain": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "midpoint",
+      "name": "멈춤쇠로 돌 공 풀기",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 34,
+          "speed": 20.5
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "경사로 돌 공",
+          "x": 23.25,
+          "y": 0.49,
+          "tick": 674,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "경사로 돌 공",
+          "x": 24.95,
+          "y": 0.49,
+          "tick": 758,
+          "chain": 2
+        }
+      ],
+      "result": {
+        "stage": 4,
+        "phase": "won",
+        "shots": 1,
+        "score": 365,
+        "breaks": 1,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "경사로",
+            "broken": false,
+            "hp": null,
+            "x": 15.5,
+            "y": 2.25,
+            "angle": 0.39
+          },
+          {
+            "id": "멈춤쇠",
+            "broken": true,
+            "hp": -5.45768,
+            "x": 13.7,
+            "y": 4.58,
+            "angle": 0
+          },
+          {
+            "id": "경사로 돌 공",
+            "broken": false,
+            "hp": null,
+            "x": 25.22417,
+            "y": 0.54799,
+            "angle": 23.65027
+          },
+          {
+            "id": "낮은 턱",
+            "broken": false,
+            "hp": null,
+            "x": 17.85,
+            "y": 0.19,
+            "angle": 0
+          },
+          {
+            "id": "돌다리",
+            "broken": false,
+            "hp": null,
+            "x": 22.04,
+            "y": 2.61,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 34,
+              "speed": 20.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "비행 시간 종료",
+            "endTick": 520,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 310,
+            "events": [
+              {
+                "type": "break",
+                "id": "멈춤쇠",
+                "by": "우사기",
+                "material": "wood",
+                "x": 13.7,
+                "y": 4.58,
+                "strength": 11.457678272827389,
+                "tick": 73
+              },
+              {
+                "type": "hit",
+                "id": "멈춤쇠",
+                "material": "wood",
+                "x": 13.438402509608549,
+                "y": 5.445111346189984,
+                "strength": 11.457678272827389,
+                "tick": 73
+              },
+              {
+                "type": "hit",
+                "id": "경사로",
+                "material": "stone",
+                "x": 16.085095041339912,
+                "y": 2.28968100349973,
+                "strength": 10.149368209438167,
+                "tick": 343
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 17.859609568583835,
+                "y": -0.3187784060974062,
+                "strength": 3.8870707680523715,
+                "tick": 463
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "경사로 돌 공",
+                "x": 23.25,
+                "y": 0.49,
+                "tick": 674,
+                "chain": 1
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "경사로 돌 공",
+                "x": 24.95,
+                "y": 0.49,
+                "tick": 758,
+                "chain": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "midpoint",
+      "name": "바람길을 넘어 선반 공격",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 30,
+          "speed": 18
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "우사기",
+          "x": 19.3,
+          "y": 2.8,
+          "tick": 316,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "우사기",
+          "x": 21.07,
+          "y": 2.7,
+          "tick": 334,
+          "chain": 2
+        }
+      ],
+      "result": {
+        "stage": 5,
+        "phase": "won",
+        "shots": 1,
+        "score": 365,
+        "breaks": 0,
+        "recovered": [
+          "A",
+          "B"
+        ],
+        "objects": [
+          {
+            "id": "높은 돌담",
+            "broken": false,
+            "hp": null,
+            "x": 13.55,
+            "y": 2.47,
+            "angle": 0
+          },
+          {
+            "id": "높은 선반",
+            "broken": false,
+            "hp": null,
+            "x": 20.5,
+            "y": 1.08,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 30,
+              "speed": 18
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 334,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "hit",
+                "id": "높은 돌담",
+                "material": "stone",
+                "x": 13.109781028573037,
+                "y": 3.7581819883498757,
+                "strength": 11.989924630442214,
+                "tick": 74
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "우사기",
+                "x": 19.3,
+                "y": 2.8,
+                "tick": 316,
+                "chain": 1
+              },
+              {
+                "type": "hit",
+                "id": "높은 선반",
+                "material": "stone",
+                "x": 20.3545440254731,
+                "y": 1.7879810238875447,
+                "strength": 9.348481650733138,
+                "tick": 331
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "우사기",
+                "x": 21.07,
+                "y": 2.7,
+                "tick": 334,
+                "chain": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "midpoint",
+      "name": "받침 돌파와 선반 공략",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 10,
+          "speed": 17
+        },
+        {
+          "angle": 24,
+          "speed": 19.5
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "돌 공",
+          "x": 16.5,
+          "y": 0.49,
+          "tick": 402,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "돌 공",
+          "x": 18.35,
+          "y": 0.49,
+          "tick": 555,
+          "chain": 2
+        },
+        {
+          "type": "collect",
+          "id": "C",
+          "by": "우사기",
+          "x": 23.15,
+          "y": 2.74,
+          "tick": 146,
+          "chain": 1
+        }
+      ],
+      "result": {
+        "stage": 6,
+        "phase": "won",
+        "shots": 2,
+        "score": 405,
+        "breaks": 1,
+        "recovered": [
+          "A",
+          "B",
+          "C"
+        ],
+        "objects": [
+          {
+            "id": "받침",
+            "broken": true,
+            "hp": -8.62737,
+            "x": 14.25,
+            "y": 1.12,
+            "angle": 0
+          },
+          {
+            "id": "판자",
+            "broken": false,
+            "hp": 25.43306,
+            "x": 12.07527,
+            "y": 1.35537,
+            "angle": 0.48313
+          },
+          {
+            "id": "돌 공",
+            "broken": false,
+            "hp": null,
+            "x": 19.2729,
+            "y": 0.57608,
+            "angle": 11.52937
+          },
+          {
+            "id": "마지막 돌 선반",
+            "broken": false,
+            "hp": null,
+            "x": 23.45,
+            "y": 1.08,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 10,
+              "speed": 17
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "착지 후 정지",
+            "endTick": 143,
+            "outcome": "연쇄 대기 한도",
+            "settleTicks": 420,
+            "events": [
+              {
+                "type": "damage",
+                "id": "판자",
+                "by": "우사기",
+                "material": "wood",
+                "x": 12.349967873764045,
+                "y": 2.464052695350385,
+                "strength": 2.5669407230254295,
+                "tick": 47
+              },
+              {
+                "type": "break",
+                "id": "받침",
+                "by": "우사기",
+                "material": "wood",
+                "x": 14.25,
+                "y": 1.12,
+                "strength": 13.62736960947372,
+                "tick": 79
+              },
+              {
+                "type": "hit",
+                "id": "받침",
+                "material": "wood",
+                "x": 13.884889415234394,
+                "y": 0.993697685325436,
+                "strength": 13.62736960947372,
+                "tick": 79
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 14.087506600029709,
+                "y": -0.3161814026640063,
+                "strength": 5.051427944716897,
+                "tick": 92
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "돌 공",
+                "x": 16.5,
+                "y": 0.49,
+                "tick": 402,
+                "chain": 1
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "돌 공",
+                "x": 18.35,
+                "y": 0.49,
+                "tick": 555,
+                "chain": 2
+              }
+            ]
+          },
+          {
+            "aim": {
+              "angle": 24,
+              "speed": 19.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 146,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 72,
+            "events": [
+              {
+                "type": "collect",
+                "id": "C",
+                "by": "우사기",
+                "x": 23.15,
+                "y": 2.74,
+                "tick": 146,
+                "chain": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "midpoint",
+      "name": "판자 위로 넘겨 직접 회수",
+      "runs": 16,
+      "input": [
+        {
+          "angle": 18,
+          "speed": 18.5
+        },
+        {
+          "angle": 24,
+          "speed": 19.5
+        }
+      ],
+      "recoveries": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "우사기",
+          "x": 16.5,
+          "y": 0.49,
+          "tick": 287,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "우사기",
+          "x": 18.35,
+          "y": 0.49,
+          "tick": 361,
+          "chain": 2
+        },
+        {
+          "type": "collect",
+          "id": "C",
+          "by": "우사기",
+          "x": 23.15,
+          "y": 2.74,
+          "tick": 146,
+          "chain": 1
+        }
+      ],
+      "result": {
+        "stage": 6,
+        "phase": "won",
+        "shots": 2,
+        "score": 405,
+        "breaks": 0,
+        "recovered": [
+          "A",
+          "B",
+          "C"
+        ],
+        "objects": [
+          {
+            "id": "받침",
+            "broken": false,
+            "hp": 5,
+            "x": 14.25,
+            "y": 1.12,
+            "angle": 0
+          },
+          {
+            "id": "판자",
+            "broken": false,
+            "hp": 9.81622,
+            "x": 12.34998,
+            "y": 2.46462,
+            "angle": 0.00237
+          },
+          {
+            "id": "돌 공",
+            "broken": false,
+            "hp": null,
+            "x": 14.25288,
+            "y": 3.2579,
+            "angle": 2.07454
+          },
+          {
+            "id": "마지막 돌 선반",
+            "broken": false,
+            "hp": null,
+            "x": 23.45,
+            "y": 1.08,
+            "angle": 0
+          }
+        ],
+        "replays": [
+          {
+            "aim": {
+              "angle": 18,
+              "speed": 18.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "착지 후 정지",
+            "endTick": 516,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "damage",
+                "id": "판자",
+                "by": "우사기",
+                "material": "wood",
+                "x": 12.349967876907325,
+                "y": 2.4640526767806734,
+                "strength": 13.793847663825693,
+                "tick": 43
+              },
+              {
+                "type": "hit",
+                "id": "판자",
+                "material": "wood",
+                "x": 10.956284819020878,
+                "y": 2.67015827281149,
+                "strength": 13.793847663825693,
+                "tick": 43
+              },
+              {
+                "type": "damage",
+                "id": "판자",
+                "by": "우사기",
+                "material": "wood",
+                "x": 12.349968964754684,
+                "y": 2.4640451553103953,
+                "strength": 4.38993304120895,
+                "tick": 203
+              },
+              {
+                "type": "hit",
+                "id": "판자",
+                "material": "wood",
+                "x": 13.485338050071592,
+                "y": 2.7517033046051846,
+                "strength": 4.38993304120895,
+                "tick": 203
+              },
+              {
+                "type": "collect",
+                "id": "A",
+                "by": "우사기",
+                "x": 16.5,
+                "y": 0.49,
+                "tick": 287,
+                "chain": 1
+              },
+              {
+                "type": "hit",
+                "id": "지면",
+                "material": "stone",
+                "x": 15.796091711611654,
+                "y": -0.3162515880215724,
+                "strength": 6.843937066720173,
+                "tick": 305
+              },
+              {
+                "type": "collect",
+                "id": "B",
+                "by": "우사기",
+                "x": 18.35,
+                "y": 0.49,
+                "tick": 361,
+                "chain": 2
+              }
+            ]
+          },
+          {
+            "aim": {
+              "angle": 24,
+              "speed": 19.5
+            },
+            "dashTick": null,
+            "integration": {
+              "method": "midpoint",
+              "dt": 0.008333333333333333
+            },
+            "end": "꾸러미 회수 완료",
+            "endTick": 146,
+            "outcome": "연쇄 반응 정리",
+            "settleTicks": 25,
+            "events": [
+              {
+                "type": "collect",
+                "id": "C",
+                "by": "우사기",
+                "x": 23.15,
+                "y": 2.74,
+                "tick": 146,
+                "chain": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "checks": {
+    "integratorNoContactMaxPositionErrorM": {
+      "euler": 2.6914737239204157e-13,
+      "midpoint": 3.794299872214038e-14
+    },
+    "chain": {
+      "breakAt": 79,
+      "projectileEndedAt": 272,
+      "parcels": [
+        {
+          "type": "collect",
+          "id": "A",
+          "by": "돌 공",
+          "x": 16.5,
+          "y": 0.49,
+          "tick": 380,
+          "chain": 1
+        },
+        {
+          "type": "collect",
+          "id": "B",
+          "by": "돌 공",
+          "x": 18.35,
+          "y": 0.49,
+          "tick": 520,
+          "chain": 2
+        }
+      ],
+      "plankAngleRadians": 0.48313358348327234,
+      "lastShotPoints": 245,
+      "emptyScore": 0
+    },
+    "mechanics": {
+      "order": [
+        [
+          "A",
+          "B"
+        ],
+        [
+          "B",
+          "A"
+        ]
+      ],
+      "upperBoxStartY": 2.1784355315538555,
+      "upperBoxEndY": 0.419513945984957,
+      "dashTick": 40,
+      "withoutWindZoneParcels": 0,
+      "finalRouteBreaks": [
+        1,
+        0
+      ]
+    },
+    "challenges": [
+      {
+        "code": "W2-E-0000000",
+        "stage": 4,
+        "wind": -0.75,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-E-0000001",
+        "stage": 4,
+        "wind": -0.75,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-E-000000D",
+        "stage": 4,
+        "wind": -0.75,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-E-0000XM1",
+        "stage": 2,
+        "wind": 1.5,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-E-0000YNA",
+        "stage": 3,
+        "wind": -2.25,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-E-005H37G",
+        "stage": 4,
+        "wind": 0.75,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-E-0FTK6PD",
+        "stage": 5,
+        "wind": -5.5,
+        "zone": {
+          "x": 6.2,
+          "y": 2.9,
+          "w": 18,
+          "h": 12,
+          "wx": 11.5,
+          "wy": 6
+        },
+        "fallback": false
+      },
+      {
+        "code": "W2-E-1Z141Z3",
+        "stage": 4,
+        "wind": 1.5,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-M-0000000",
+        "stage": 4,
+        "wind": -0.75,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-M-0000001",
+        "stage": 4,
+        "wind": -0.75,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-M-000000D",
+        "stage": 4,
+        "wind": -0.75,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-M-0000XM1",
+        "stage": 1,
+        "wind": 1.5,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-M-0000YNA",
+        "stage": 3,
+        "wind": -2.25,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-M-005H37G",
+        "stage": 4,
+        "wind": 0.75,
+        "zone": null,
+        "fallback": false
+      },
+      {
+        "code": "W2-M-0FTK6PD",
+        "stage": 5,
+        "wind": -5.5,
+        "zone": {
+          "x": 6.2,
+          "y": 2.9,
+          "w": 18,
+          "h": 12,
+          "wx": 11.5,
+          "wy": 6
+        },
+        "fallback": false
+      },
+      {
+        "code": "W2-M-1Z141Z3",
+        "stage": 4,
+        "wind": 1.5,
+        "zone": null,
+        "fallback": false
+      }
+    ]
+  },
+  "experiment": {
+    "conditions": 32,
+    "wins": 9
+  }
+}
