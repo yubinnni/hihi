@@ -139,6 +139,8 @@ with sync_playwright() as playwright:
     aim(10,17)
     expect(page.locator("#lastShot")).to_contain_text("-17° · 10.00 m/s")
     expect(page.locator("#aimDifference")).to_have_text("각도 +27° · 속도 +7.00 m/s")
+    expect(page.locator("#timelineHeading")).to_have_text("1번째 발사 타임라인")
+    expect(page.locator("#timelineEvents li")).to_have_count(1)
     page.screenshot(path=out / "aim_comparison.png")
     page.locator("#world").dispatch_event("pointercancel", {"pointerId":1})
     page.mouse.up()
@@ -152,14 +154,36 @@ with sync_playwright() as playwright:
     won(305)
     check("1단계 첫 실패 뒤 마우스 조정과 판자·공 연쇄 성공", first=[-17,10], second=[10,17], score=305)
 
+    page.locator("#analysis summary").click()
+    expect(page.locator("#timelineHeading")).to_have_text("2번째 발사 타임라인")
+    times = ["0.66초", "2.27초", "3.29초", "4.49초"]
+    events = ["우사기 → 받침 파괴", "비행 종료 · 착지 후 정지",
+              "돌 공 → 꾸러미 A 회수", "돌 공 → 꾸러미 B 회수"]
+    expect(page.locator("#timelineEvents time")).to_have_text(times)
+    expect(page.locator("#timelineEvents li span")).to_have_text(events)
+    page.set_viewport_size({"width":390,"height":844})
+    assert page.evaluate("document.documentElement.scrollWidth") == 390
+    expect(page.locator("#timelineEvents li").last).to_be_visible()
+    page.set_viewport_size({"width":1280,"height":820})
+    check("발사 타임라인에 파괴·비행 종료·종료 후 회수를 시간순으로 표시",
+          seconds=times, events=events, mobileWidth=390)
+
     page.locator("#advance").click()
     expect(page.locator("#stageNum")).to_contain_text("STAGE 2")
+    expect(page.locator("#timelineEmpty")).to_be_visible()
+    expect(page.locator("#timelineEvents li")).to_have_count(0)
+    page.locator("#analysis summary").click()
     shoot(4,18.5)
     after_shot()
     expect(page.locator("#goals")).to_have_text("꾸러미 2 / 3")
     expect(page.locator("#score")).to_have_text("245점")
+    page.locator("#analysis summary").click()
+    expect(page.locator("#timelineHeading")).to_have_text("1번째 발사 타임라인")
+    player_timeline = page.locator("#timelineEvents li").all_text_contents()
+    assert len(player_timeline) > 1
     page.locator("#demo").click()
     expect(page.locator("#demo")).to_have_text("내 판으로 복귀")
+    expect(page.locator("#timelineEmpty")).to_be_visible()
     page.locator("#demo").click()
     expect(page.locator("#score")).to_have_text("245점")
     expect(page.locator("#attempts")).to_have_text("발사 2회")
@@ -170,9 +194,12 @@ with sync_playwright() as playwright:
     expect(page.locator("#goals")).to_have_text("꾸러미 2 / 3")
     expect(page.locator("#score")).to_have_text("245점")
     expect(page.locator("#attempts")).to_have_text("발사 2회")
+    assert page.locator("#timelineEvents li").all_text_contents() == player_timeline
+    page.locator("#analysis summary").click()
     shoot(14,23)
     won(405)
-    check("2단계 낙하 상자 회수, 발사 상태 보존 및 시범 복귀", initialPoints=245, finalPoints=405)
+    check("2단계 낙하 상자 회수, 시범 이후 발사 상태와 타임라인 복원",
+          initialPoints=245, finalPoints=405)
 
     page.locator("#advance").click()
     expect(page.locator("#stageNum")).to_contain_text("STAGE 3")
@@ -189,7 +216,11 @@ with sync_playwright() as playwright:
     expect(page.locator("#dash")).to_be_disabled()
     page.screenshot(path=out / "chaos_dash.png")
     won(365)
+    page.locator("#analysis summary").click()
+    expect(page.locator("#timelineEvents li span").first).to_have_text("우사기 돌진")
     page.locator("#retryResult").click()
+    expect(page.locator("#timelineEmpty")).to_be_visible()
+    page.locator("#analysis summary").click()
     shoot(10,20)
     expect(page.locator("#status")).to_contain_text("지금 클릭",timeout=2200)
     page.locator("#world").click(position={"x":480,"y":102})

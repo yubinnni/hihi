@@ -19,6 +19,7 @@
   let muted = false;
   let challengeGeneration = 0;
   let scores = {};
+  let timelineShot = null;
 
   try {
     scores = JSON.parse(localStorage.getItem(recordKey)) ?? {};
@@ -152,6 +153,40 @@
     refresh();
   }
 
+  function shotTimeline(shot) {
+    if (shot === timelineShot) return;
+    timelineShot = shot;
+    const list = $('timelineEvents');
+    $('timelineHeading').textContent = shot ? shot.shot + '번째 발사 타임라인' : '발사 타임라인';
+    $('timelineEmpty').hidden = Boolean(shot);
+    list.hidden = !shot;
+    list.replaceChildren();
+    if (!shot) return;
+
+    const labels = {
+      dash: () => '우사기 돌진',
+      break: ({ by, id }) => by + ' → ' + id + ' 파괴',
+      collect: ({ by, id }) => by + ' → 꾸러미 ' + id + ' 회수',
+    };
+    const events = shot.events
+      .filter((event) => Object.hasOwn(labels, event.type))
+      .map((event) => ({ tick: event.tick, label: labels[event.type](event) }));
+    // 비행이 끝난 뒤에도 구조물이 움직이면서 꾸러미를 회수할 수 있다.
+    events.push({ tick: shot.endTick, label: '비행 종료 · ' + shot.end });
+    events.sort((a, b) => a.tick - b.tick);
+    for (const { tick, label } of events) {
+      const seconds = (tick * shot.integration.dt).toFixed(2);
+      const time = document.createElement('time');
+      time.dateTime = 'PT' + seconds + 'S';
+      time.textContent = seconds + '초';
+      const row = document.createElement('li');
+      const description = document.createElement('span');
+      description.textContent = label;
+      row.append(time, description);
+      list.append(row);
+    }
+  }
+
   function analysis() {
     if (!state) return;
     const { world, input, challenge } = state;
@@ -184,6 +219,7 @@
         ' · ' +
         previous.outcome
       : '';
+    shotTimeline(previous);
     if (shown?.dashTick !== null && shown?.dashTick !== undefined) {
       $('currentAim').textContent += ' · 돌진 ' + shown.dashTick + '틱';
     }
