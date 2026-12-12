@@ -1,6 +1,7 @@
 """[과제 목적] 같은 실험 CSV와 PCM WAV에서 결과 그래프를 다시 만든다."""
 
 from collections import defaultdict
+from itertools import groupby
 from pathlib import Path
 import csv
 import wave
@@ -152,9 +153,50 @@ def plot_chaos_dash():
     save(fig, "chaos_dash_conditions.png")
 
 
+def plot_dash_timing_sweep():
+    path = ROOT / "dash_timing_sweep.csv"
+    if not path.is_file():
+        return
+    groups = defaultdict(list)
+    with path.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            groups[row["angleDeg"], row["speedMps"]].append((int(row["tick"]), row["outcome"]))
+
+    palette = {"delivered": "#348275", "broken": "#d29650", "standing": "#bbc6bc"}
+    labels = {"delivered": "Both parcels recovered",
+              "broken": "Gate broken, delivery failed",
+              "standing": "Gate standing, delivery failed"}
+    fig, ax = plt.subplots(figsize=(9.2, 3.5), layout="constrained")
+    ylabels = []
+    for y, ((angle, speed), samples) in enumerate(groups.items()):
+        wins = sum(outcome == "delivered" for _, outcome in samples)
+        ylabels.append(f"{angle}° · {speed} m/s\n{wins}/{len(samples)} successful ticks")
+        for outcome, segment in groupby(samples, key=lambda sample: sample[1]):
+            ticks = [tick for tick, _ in segment]
+            lo, hi = ticks[0], ticks[-1]
+            ax.broken_barh([(lo - 0.5, hi - lo + 1)], (y - 0.28, 0.56),
+                           facecolor=palette[outcome])
+            ax.text((lo + hi) / 2, y, f"{lo}–{hi}", ha="center", va="center",
+                    color="white" if outcome == "delivered" else INK, weight="bold", fontsize=9)
+    setup(ax, "", "Dash tick at 120 Hz", "")
+    ax.set_title("Semi-implicit Euler · wind −1.5 m/s · fresh stage for each tick", fontsize=11)
+    ticks = [tick for samples in groups.values() for tick, _ in samples]
+    first, last = min(ticks), max(ticks)
+    ax.set_xlim(first - 0.5, last + 0.5)
+    ax.set_xticks([first, 20, 30, 40, 50, 60, 70, 80, last])
+    ax.set_yticks(range(len(groups)), ylabels)
+    ax.invert_yaxis()
+    ax.grid(axis="y", visible=False)
+    fig.legend([plt.Rectangle((0, 0), 1, 1, color=palette[key]) for key in labels],
+               labels.values(), loc="outside lower center", ncol=3, frameon=False, fontsize=9)
+    fig.suptitle("Stage 3 | Dash timing and delivery", fontsize=16, weight="bold")
+    save(fig, "dash_timing_sweep.png")
+
+
 if __name__ == "__main__":
     plot_a()
     plot_b()
     plot_wind()
     plot_wave()
     plot_chaos_dash()
+    plot_dash_timing_sweep()

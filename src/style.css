@@ -772,6 +772,92 @@ body[data-view='game'] main {
 .dash:enabled {
   box-shadow: 0 3px #b8814a;
 }
+.dash.timing-window:enabled {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  box-shadow: 0 0 0 3px #b4ceb9;
+}
+#dashTimingToggle[aria-expanded='true'] {
+  border-color: var(--green);
+  color: var(--green);
+}
+.dash-timing {
+  padding: 12px 14px;
+  margin-top: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 0.875rem;
+}
+.dash-timing h3 {
+  color: var(--green);
+  font-size: 1rem;
+  margin: 0 0 4px;
+}
+.dash-timing p {
+  margin: 3px 0;
+}
+#dashTimingStatus {
+  margin: 9px 0;
+  font-weight: 700;
+}
+.dash-timing-bar {
+  position: relative;
+  display: flex;
+  height: 16px;
+  border: 1px solid #657369;
+  border-radius: 7px;
+}
+.dash-timing [data-outcome='delivered'] { --outcome-color: #348275; }
+.dash-timing [data-outcome='broken'] { --outcome-color: #d29650; }
+.dash-timing [data-outcome='standing'] { --outcome-color: #bbc6bc; }
+.dash-timing-bar [data-outcome] {
+  background: var(--outcome-color);
+  flex-basis: 0;
+}
+.dash-timing-bar [data-outcome]:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.dash-timing-bar [data-outcome]:last-of-type,
+.dash-timing-bar [data-outcome]:has(+ .dash-timing-marker) {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+.dash-timing-marker {
+  position: absolute;
+  inset-block: -5px;
+  width: 3px;
+  background: #292d29;
+  outline: 1px solid #fff;
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+.dash-timing-axis,
+.dash-timing-legend {
+  display: flex;
+  gap: 4px 14px;
+}
+.dash-timing-axis {
+  justify-content: space-between;
+  margin-top: 3px;
+}
+.dash-timing-legend {
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin: 7px 0 10px;
+}
+.dash-timing-legend li::before {
+  content: '';
+  display: inline-block;
+  margin-right: 6px;
+  width: 8px;
+  height: 8px;
+  background: var(--outcome-color);
+  border: 1px solid #657369;
+  border-radius: 2px;
+}
 #goals {
   background: #fcf0c3;
   color: #63482a;

@@ -2858,7 +2858,73 @@
         "zone": null,
         "fallback": false
       }
-    ]
+    ],
+    "dashTiming": {
+      "euler": [
+        {
+          "angle": 10,
+          "speed": 20,
+          "intervals": [
+            {
+              "start": 12,
+              "end": 26,
+              "outcome": "broken"
+            },
+            {
+              "start": 27,
+              "end": 60,
+              "outcome": "delivered"
+            },
+            {
+              "start": 61,
+              "end": 90,
+              "outcome": "standing"
+            }
+          ],
+          "successfulTicks": 34
+        },
+        {
+          "angle": 11,
+          "speed": 21,
+          "intervals": [
+            {
+              "start": 12,
+              "end": 48,
+              "outcome": "broken"
+            },
+            {
+              "start": 49,
+              "end": 57,
+              "outcome": "delivered"
+            },
+            {
+              "start": 58,
+              "end": 90,
+              "outcome": "standing"
+            }
+          ],
+          "successfulTicks": 9
+        }
+      ],
+      "midpoint": [
+        {
+          "start": 12,
+          "end": 27,
+          "outcome": "broken"
+        },
+        {
+          "start": 28,
+          "end": 60,
+          "outcome": "delivered"
+        },
+        {
+          "start": 61,
+          "end": 90,
+          "outcome": "standing"
+        }
+      ],
+      "noSuccessCases": 79
+    }
   },
   "experiment": {
     "conditions": 32,

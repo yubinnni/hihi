@@ -75,6 +75,8 @@
 
   function show(name) {
     controls.cancel();
+    dashPanel.close();
+    $('dash').classList.remove('timing-window');
     challengeGeneration++;
     setChallengeBusy(false);
     $('challengeStatus').hidden = true;
@@ -110,6 +112,8 @@
       shake: 0,
       overlayAt: 0,
       processed: 0,
+      practiceWindows: null,
+      practiceCue: false,
     };
     $('result').hidden = true;
     $('stageNum').textContent = demo ? '새 판 시범' : challenge ? challenge.code : 'STAGE ' + stage.id;
@@ -135,8 +139,9 @@
     if ($('analysis').open) analysis();
   }
 
-  function launch(input) {
+  function launch(input, practiceWindows = null) {
     if (!W.launch(state.world, input)) return;
+    state.practiceWindows = practiceWindows;
     state.released = performance.now();
     state.input = null;
     state.guide = [];
@@ -243,6 +248,8 @@
       '바람 ' + (world.stage.wind > 0 ? '+' : '') + world.stage.wind + ' m/s · 120 Hz';
     const active = world.active;
     const canDash = W.canDash(world);
+    dashPanel.refresh();
+    updatePracticeCue();
     $('dash').disabled = !canDash || Boolean(demo);
     $('dash').textContent =
       active?.dashTick !== null && active?.dashTick !== undefined
@@ -255,6 +262,19 @@
     $('restart').disabled = Boolean(demo);
     $('method').disabled = Boolean(state.challenge || demo || world.shots || state.input);
     if ($('analysis').open) analysis();
+  }
+
+  function updatePracticeCue() {
+    if (!state.practiceWindows) return;
+    const { world, practiceWindows } = state;
+    const tick = world.active?.tick;
+    const inWindow =
+      W.canDash(world) && practiceWindows.some(({ start, end }) => start <= tick && tick <= end);
+    if (inWindow === state.practiceCue) return;
+    state.practiceCue = inWindow;
+    $('dash').classList.toggle('timing-window', inWindow);
+    if (inWindow) message('⚡ 성공 구간 · 클릭 또는 Space로 직접 돌진!');
+    else if (W.canDash(world)) message('성공 구간 밖이에요.');
   }
 
   function effect(event, shot, now) {
@@ -289,7 +309,9 @@
     for (let i = state.processed; i < shot.events.length; i++) effect(shot.events[i], shot, now);
     const changed = state.processed !== shot.events.length;
     state.processed = shot.events.length;
+    updatePracticeCue();
     if (
+      !state.practiceWindows &&
       wasAirborne &&
       !shot.end &&
       shot.dashTick === null &&
@@ -397,6 +419,17 @@
     launch,
     dash,
   });
+  const dashPanel = DashPanel.bind(
+    () => {
+      if (scene !== 'game' || !state || state.demo || state.challenge) return null;
+      const { world } = state;
+      return world.stage.id === 3 && world.phase === 'ready' && world.shots === 1 ? world : null;
+    },
+    (stage, report) => {
+      start(stage);
+      launch(report.shot.aim, report.ranges.filter((range) => range.outcome === 'delivered'));
+    },
+  );
   $('homeBtn').onclick = () => show('home');
   $('startBtn').onclick = () => start(ChaosStages[0]);
   document

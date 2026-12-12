@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import math
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import platform
 import shutil
@@ -358,6 +359,76 @@ with sync_playwright() as playwright:
     assert not errors, errors
     assert not failed, failed
     check("390/800 px 레이아웃, 미로드 이미지와 런타임 오류", errors=errors, requestsFailed=failed)
+
+    # 좁은 돌진 구간을 실제 키 입력으로 고정해 재현한다.
+    target = page.url
+    page.close()
+    page = context.new_page()
+    page.set_viewport_size({"width":1280,"height":820})
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("requestfailed", lambda request: failed.append(request.url))
+    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    page.clock.install(time=now)
+    page.clock.pause_at(now + timedelta(seconds=1))
+    page.goto(target)
+    page.locator("[data-nav=map]").click(force=True)
+    page.locator(".route").nth(2).click(force=True)
+    page.clock.run_for(40)
+    expect(page.locator("#stageNum")).to_have_text("STAGE 3")
+    expect(page.locator("#dashTimingToggle")).to_be_hidden()
+    shoot(10,20)
+    page.clock.run_for(160)
+    page.keyboard.press("Space")
+    expect(page.locator("#dash")).to_have_text("⚡ 돌진 사용함")
+    page.clock.run_for(5400)
+    expect(page.locator("#score")).to_have_text("0점")
+    expect(page.locator("#attempts")).to_have_text("발사 2회")
+    page.locator("#dashTimingToggle").click(force=True)
+    page.clock.run_for(120)
+    expect(page.locator("#dashTimingRanges [data-outcome=delivered]")).to_have_text("배달 성공 · 27–60틱")
+    expect(page.locator("#dashTimingRanges [data-outcome=broken]")).to_have_text("대문 파괴 · 배달 실패 · 12–26틱")
+    expect(page.locator("#dashTimingRanges [data-outcome=standing]")).to_have_text("대문 유지 · 배달 실패 · 61–90틱")
+    first_status = page.locator("#dashTimingStatus").inner_text()
+    assert "성공 34 / 79개" in first_status
+    first_dash = int(first_status.split()[3].removesuffix("틱"))
+    assert 12 <= first_dash <= 26, first_status
+    expect(page.locator("#dashTimingBar .dash-timing-marker")).to_have_count(1)
+    expect(page.locator("#attempts")).to_have_text("발사 2회")
+    page.screenshot(path=out / "dash_timing_analysis.png", full_page=True)
+    page.set_viewport_size({"width":390,"height":844})
+    assert page.evaluate("document.documentElement.scrollWidth") == 390
+    expect(page.locator("#dashTimingBar")).to_be_visible()
+    page.set_viewport_size({"width":1280,"height":820})
+    page.locator("#dashTimingRetry").click(force=True)
+    expect(page.locator("#dashTimingToggle")).to_be_hidden()
+    page.clock.run_for(330)
+    expect(page.locator("#dash.timing-window")).to_be_visible()
+    expect(page.locator("#dash")).to_have_text("⚡ 돌진!")
+    page.keyboard.press("Space")
+    expect(page.locator("#dash")).to_have_text("⚡ 돌진 사용함")
+    page.clock.run_for(5200)
+    won(365)
+    expect(page.locator("#dashTimingToggle")).to_be_hidden()
+    check("3단계 첫 발 실패를 분석하고 같은 조준으로 재발사해 수동 돌진 성공",
+          firstDashTick=first_dash, successTicks=[27,60], sampleCount=79, finalPoints=365,
+          mobileWidth=390)
+
+    page.locator("#retryResult").click(force=True)
+    page.clock.run_for(40)
+    shoot(11,21)
+    page.clock.run_for(5400)
+    page.locator("#dashTimingToggle").click(force=True)
+    page.clock.run_for(120)
+    expect(page.locator("#dashTimingStatus")).to_contain_text("돌진하지 않았어요 / 성공 9 / 79개")
+    expect(page.locator("#dashTimingBar .dash-timing-marker")).to_have_count(0)
+    expect(page.locator("#dashTimingRanges [data-outcome=delivered]")).to_have_text("배달 성공 · 49–57틱")
+    page.locator("[data-nav=map]").click(force=True)
+    expect(page.locator("#dashTiming")).to_be_hidden()
+    assert not errors, errors
+    assert not failed, failed
+    check("3단계 조준을 바꾸면 성공 구간이 바뀌고 분석 화면은 맵 복귀 시 닫힘",
+          input=[11,21], successTicks=[49,57], successfulTicks=9)
+
     report={"browser":browser.version,"os":platform.platform(),"launch":mode,"fileUrlError":file_error,
             "performance":performance,"verification":evidence}
     (out/"browser_checks.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

@@ -6,6 +6,7 @@ const path = require('node:path');
 const P = require('./physics.js');
 const W = require('./chaos-world.js');
 const C = require('./chaos-challenge.js');
+const D = require('./dash-timing.js');
 const Stages = require('../data/chaos-stages.js');
 const Replays = require('../data/chaos-replays.js');
 const E = require('./experiments.js');
@@ -231,6 +232,58 @@ function experiment() {
   return rows;
 }
 
+function verifyDashTiming() {
+  const stage = Stages[2];
+  const cases = [
+    { angle: 10, speed: 20, start: 27, end: 60 },
+    { angle: 11, speed: 21, start: 49, end: 57 },
+  ];
+  const rows = [];
+  const euler = cases.map(({ angle, speed, start, end }) => {
+    const integration = P.settings('euler');
+    const samples = Array.from(D.sample(stage, { aim: { angle, speed }, integration }));
+    const intervals = D.ranges(samples);
+    assert.deepEqual(intervals, [
+      { start: D.firstTick, end: start - 1, outcome: 'broken' },
+      { start, end, outcome: 'delivered' },
+      { start: end + 1, end: D.lastTick, outcome: 'standing' },
+    ]);
+    assert.equal(samples.length, 79);
+    for (const row of samples) {
+      assert.equal(row.appliedTick, row.tick);
+      assert.equal(row.gateBroken, row.tick <= end);
+      const singleParcel = row.tick >= start - 3 && row.tick < start;
+      const expectedRecovery = row.outcome === 'delivered' ? 2 : Number(singleParcel);
+      assert.equal(row.recovered, expectedRecovery);
+      rows.push({
+        stage: stage.id,
+        angleDeg: angle,
+        speedMps: speed,
+        windMps: stage.wind,
+        dt: integration.dt,
+        method: integration.method,
+        seconds: row.tick * integration.dt,
+        ...row,
+      });
+    }
+    return { angle, speed, intervals, successfulTicks: end - start + 1 };
+  });
+  const midpoint = D.ranges(D.sample(stage, {
+    aim: { angle: 10, speed: 20 },
+    integration: P.settings('midpoint'),
+  }));
+  assert.deepEqual(midpoint.filter((range) => range.outcome === 'delivered'), [
+    { start: 28, end: 60, outcome: 'delivered' },
+  ]);
+  const low = Array.from(D.sample(stage, {
+    aim: { angle: -17, speed: 10 },
+    integration: P.settings(),
+  }));
+  assert.ok(low.every((row) => row.outcome === 'standing'));
+  assert.ok(low.some((row) => row.appliedTick === null));
+  return { rows, euler, midpoint, noSuccessCases: low.length };
+}
+
 checks.integratorNoContactMaxPositionErrorM = Object.fromEntries(
   Object.keys(P.methods).map((method) => [method, verifyIntegrator(method)]),
 );
@@ -239,8 +292,11 @@ checks.chain = verifyChain();
 checks.mechanics = verifyOtherMechanics();
 checks.challenges = verifyChallenges();
 const rows = experiment();
+const { rows: sweep, ...sweepChecks } = verifyDashTiming();
+checks.dashTiming = sweepChecks;
 fs.mkdirSync(output, { recursive: true });
 fs.writeFileSync(path.join(output, 'chaos_dash_experiment.csv'), E.csv(rows));
+fs.writeFileSync(path.join(output, 'dash_timing_sweep.csv'), E.csv(sweep));
 fs.writeFileSync(
   path.join(output, 'chaos_checks.json'),
   JSON.stringify(
@@ -269,6 +325,7 @@ console.log(
     rows.length +
     ' 실험 조건',
 );
+console.log('3단계 돌진 시점 ' + sweep.length + '개 비교 · 오일러 성공 34개 / 9개');
 console.log(
   '대표 장면: 받침 ' +
     checks.chain.breakAt +

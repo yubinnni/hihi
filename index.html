@@ -138,9 +138,26 @@
             <label><input id="trail" type="checkbox" checked /> 지난 궤적</label
             ><button id="dash" class="dash" disabled>⚡ 돌진 대기</button
             ><button id="demo">시범 발사</button
+            ><button id="dashTimingToggle" aria-expanded="false" aria-controls="dashTiming" hidden>
+              돌진 타이밍 분석
+            </button
             ><button id="restart" aria-keyshortcuts="R">처음부터</button>
           </div>
         </div>
+        <section class="dash-timing" id="dashTiming" aria-labelledby="dashTimingTitle" hidden>
+          <h3 id="dashTimingTitle">돌진 타이밍 분석</h3>
+          <p id="dashTimingInput"></p>
+          <p>첫 발의 조준과 바람으로 새 판을 만들고, 돌진 시점만 1틱씩 바꿔요.</p>
+          <p id="dashTimingStatus" role="status"></p>
+          <div id="dashTimingResult" hidden>
+            <div class="dash-timing-bar" id="dashTimingBar" aria-hidden="true"></div>
+            <div class="dash-timing-axis" id="dashTimingAxis" aria-hidden="true"></div>
+            <ul class="dash-timing-legend" id="dashTimingRanges"></ul>
+            <div class="controls">
+              <button id="dashTimingRetry">새 판에서 같은 조준으로 발사</button>
+            </div>
+          </div>
+        </section>
         <p class="help">
           우사기를 당겨 발사 · 공중에서 클릭 또는 Space로 돌진 · R로 재시작. 방향키로 각도와 속도를
           조절하고 Space로 발사할 수도 있어요.
@@ -176,6 +193,8 @@
     <script src="data/conditions.js"></script>
     <script src="src/physics.js"></script>
     <script src="src/chaos-world.js"></script>
+    <script src="src/dash-timing.js"></script>
+    <script src="src/dash-panel.js"></script>
     <script src="src/chaos-challenge.js"></script>
     <script src="src/flight-record.js"></script>
     <script src="src/audio.js"></script>
