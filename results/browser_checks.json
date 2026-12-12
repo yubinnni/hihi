@@ -5,7 +5,7 @@
   "fileUrlError": "ERR_BLOCKED_BY_ADMINISTRATOR",
   "performance": {
     "stage": 4,
-    "samples": 482,
+    "samples": 483,
     "medianFrameMs": 16.7,
     "p95FrameMs": 16.7,
     "framesOver50Ms": 0
@@ -38,7 +38,26 @@
       }
     },
     {
-      "test": "2단계 낙하 상자 회수, 발사 상태 보존 및 시범 복귀",
+      "test": "발사 타임라인에 파괴·비행 종료·종료 후 회수를 시간순으로 표시",
+      "pass": true,
+      "actual": {
+        "seconds": [
+          "0.66초",
+          "2.27초",
+          "3.29초",
+          "4.49초"
+        ],
+        "events": [
+          "우사기 → 받침 파괴",
+          "비행 종료 · 착지 후 정지",
+          "돌 공 → 꾸러미 A 회수",
+          "돌 공 → 꾸러미 B 회수"
+        ],
+        "mobileWidth": 390
+      }
+    },
+    {
+      "test": "2단계 낙하 상자 회수, 시범 이후 발사 상태와 타임라인 복원",
       "pass": true,
       "actual": {
         "initialPoints": 245,
@@ -59,7 +78,7 @@
       "pass": true,
       "actual": {
         "stage": 4,
-        "samples": 482,
+        "samples": 483,
         "medianFrameMs": 16.7,
         "p95FrameMs": 16.7,
         "framesOver50Ms": 0
@@ -135,10 +154,35 @@
         "errors": [],
         "requestsFailed": []
       }
+    },
+    {
+      "test": "3단계 첫 발 실패를 분석하고 같은 조준으로 재발사해 수동 돌진 성공",
+      "pass": true,
+      "actual": {
+        "firstDashTick": 19,
+        "successTicks": [
+          27,
+          60
+        ],
+        "sampleCount": 79,
+        "finalPoints": 365,
+        "mobileWidth": 390
+      }
+    },
+    {
+      "test": "3단계 조준을 바꾸면 성공 구간이 바뀌고 분석 화면은 맵 복귀 시 닫힘",
+      "pass": true,
+      "actual": {
+        "input": [
+          11,
+          21
+        ],
+        "successTicks": [
+          49,
+          57
+        ],
+        "successfulTicks": 9
+      }
     }
-  ],
-  "scope": {
-    "physicalWindows": "미검증",
-    "windowSwitch": "Chromium blur 이벤트를 보내 조준 취소를 확인. 실제 OS 창 전환 미검증."
-  }
+  ]
 }
