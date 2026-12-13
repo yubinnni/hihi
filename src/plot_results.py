@@ -8,6 +8,8 @@ import wave
 
 import matplotlib
 
+# 실행: python src/plot_results.py  → results/의 CSV·WAV를 읽어 그래프 PNG 6개를 다시 만든다.
+# 화면 없이 파일로만 그리도록 Agg 백엔드를 쓴다.
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -28,6 +30,7 @@ plt.rcParams.update({
 })
 
 
+# CSV를 읽어 keys 열의 값(예: 주파수, 적분법)별로 행을 묶는다. method 열 외에는 숫자로 바꾼다.
 def read_groups(name, *keys):
     groups = defaultdict(list)
     with (ROOT / name).open(encoding="utf-8-sig", newline="") as file:
@@ -42,6 +45,7 @@ def values(rows, key):
     return [row[key] for row in rows]
 
 
+# 모든 그래프에 같은 제목·축 이름·격자 스타일을 적용한다.
 def setup(ax, title, xlabel, ylabel):
     ax.set_title(title, fontsize=15, loc="left", fontweight="bold", pad=10)
     ax.set_xlabel(xlabel)
@@ -56,6 +60,7 @@ def save(fig, name):
     plt.close(fig)
 
 
+# 실험 A(무저항): 주파수별 수치 궤적과 해석해(점선), 시간에 따른 위치 오차 → integration_error.png
 def plot_a():
     rates = read_groups("experiment_A.csv", "hz")
     fig, (traj, error) = plt.subplots(2, 1, figsize=(8.8, 6.2), layout="constrained")
@@ -72,6 +77,8 @@ def plot_a():
     save(fig, "integration_error.png")
 
 
+# 실험 B(바람 + 선형 저항): 오일러와 중점법의 궤적, 30·60·120 Hz 오차를 로그 축으로 비교 → integrator_comparison.png
+# 오차 차이가 수백 배라 선형 축으로는 중점법 곡선이 0에 붙어 보이므로 로그 축(semilogy)을 쓴다.
 def plot_b():
     curves = read_groups("experiment_B.csv", "method", "hz")
     fig, (traj, error) = plt.subplots(2, 1, figsize=(8.8, 6.5), layout="constrained")
@@ -79,6 +86,7 @@ def plot_b():
         at120 = curves[method, 120]
         traj.plot(values(at120, "x"), values(at120, "y"), label=label, color=color, linewidth=2)
         for hz, style in [(30, ":"), (60, "--"), (120, "-")]:
+            # t = 0의 오차는 0이라 로그 축에 그릴 수 없으므로 첫 행은 뺀다.
             rows = curves[method, hz][1:]
             error.semilogy(values(rows, "t"), values(rows, "error"),
                            color=color, linestyle=style, label=f"{label}, {hz} Hz")
@@ -92,6 +100,7 @@ def plot_b():
     save(fig, "integrator_comparison.png")
 
 
+# 같은 발사에서 바람 세기만 바꾼 세 궤적과 착지 거리 → wind_trajectories.png
 def plot_wind():
     winds = read_groups("wind_distances.csv", "wx")
     fig, ax = plt.subplots(figsize=(8.8, 4.4), layout="constrained")
@@ -104,11 +113,13 @@ def plot_wind():
     save(fig, "wind_trajectories.png")
 
 
+# [1강 WAV] 저장한 발사음 WAV를 직접 읽어 전체 포락선과 처음 20 ms 파형을 그린다 → launch_waveform.png
 def plot_wave():
     with wave.open(str(ROOT / "launch.wav"), "rb") as wav:
         if (wav.getnchannels(), wav.getsampwidth()) != (1, 2):
             raise ValueError("44.1 kHz mono signed 16-bit PCM required")
         rate = wav.getframerate()
+        # "<i2" = 리틀 엔디언 16비트 정수. 32768로 나눠 -1~1 범위로 정규화한다.
         samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2") / 32768
     t = np.arange(samples.size) / rate
     segment = t < .020
@@ -122,6 +133,7 @@ def plot_wave():
     save(fig, "launch_waveform.png")
 
 
+# 3단계 32개 조건(속도 × 돌진 틱)의 회수 수와 대문 파괴 여부를 히트맵으로 그린다 → chaos_dash_conditions.png
 def plot_chaos_dash():
     data = ROOT / "chaos_dash_experiment.csv"
     if not data.is_file():
@@ -153,6 +165,7 @@ def plot_chaos_dash():
     save(fig, "chaos_dash_conditions.png")
 
 
+# 돌진 틱 12~90을 1틱씩 바꾼 결과를 결과별 색 막대로 그린다. 연속한 같은 결과는 한 막대로 묶는다 → dash_timing_sweep.png
 def plot_dash_timing_sweep():
     path = ROOT / "dash_timing_sweep.csv"
     if not path.is_file():

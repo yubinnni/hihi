@@ -1,7 +1,7 @@
 // [과제 목적] 실패한 발사의 돌진 시점 스윕을 화면에 표시하고 재도전을 연결한다.
 const DashPanel = (() => {
   const { firstTick, lastTick } = DashTiming;
-  const count = lastTick - firstTick + 1;
+  const count = lastTick - firstTick + 1; // 계산하는 돌진 시점 수 (12~90틱 → 79개)
   const labels = {
     delivered: '배달 성공',
     broken: '대문 파괴 · 배달 실패',
@@ -9,6 +9,7 @@ const DashPanel = (() => {
   };
   const $ = (id) => document.getElementById(id);
 
+  // 분석 결과를 그린다: 결과별 색 막대(구간 길이에 비례), 내 돌진 위치 표시, 구간 목록과 요약 문장.
   function draw(shot, rows, ranges) {
     const segment = ({ start, end, outcome }) => {
       const item = document.createElement('span');
@@ -22,6 +23,7 @@ const DashPanel = (() => {
     if (tick !== null && tick >= firstTick && tick <= lastTick) {
       const marker = document.createElement('span');
       marker.className = 'dash-timing-marker';
+      // 막대의 칸 하나가 1틱이므로 +0.5를 해서 표시를 그 칸의 가운데에 둔다.
       marker.style.left = ((tick - firstTick + 0.5) / count) * 100 + '%';
       bar.append(marker);
     }
@@ -49,11 +51,12 @@ const DashPanel = (() => {
     $('dashTimingResult').hidden = false;
   }
 
+  // '돌진 타이밍 분석' 버튼과 패널을 연결한다. 3단계 첫 발이 실패했을 때만 버튼이 보인다(eligibleWorld).
   function bind(eligibleWorld, retry) {
     const button = $('dashTimingToggle');
     const panel = $('dashTiming');
-    let request = 0;
-    let report = null;
+    let request = 0; // 계산 요청 번호. 패널을 닫거나 다시 열면 늘어나서 이전 계산을 멈춘다.
+    let report = null; // 같은 발을 다시 열면 재계산하지 않도록 결과를 보관한다.
     for (const tick of [firstTick, lastTick]) {
       const end = document.createElement('span');
       end.textContent = tick + '틱';
@@ -100,6 +103,7 @@ const DashPanel = (() => {
       function batch() {
         if (id !== request) return;
         // 한 번에 짧게 계산하고 입력 처리와 화면 갱신 순서를 돌려준다.
+        // 약 6 ms씩만 계산하고 setTimeout으로 나머지를 미뤄, 79번 재생하는 동안에도 화면이 멈추지 않는다.
         const deadline = performance.now() + 6;
         do {
           const next = iterator.next();
@@ -115,6 +119,7 @@ const DashPanel = (() => {
       setTimeout(batch, 0);
     };
 
+    // '새 판에서 같은 조준으로 발사': 분석한 발과 같은 조건으로 새 판을 열어 직접 돌진해 보게 한다.
     $('dashTimingRetry').onclick = () => {
       const world = eligibleWorld();
       if (world && report?.shot === world.previous) retry(world.stage, report);

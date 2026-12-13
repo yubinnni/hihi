@@ -14,13 +14,18 @@ const Conditions = require('../data/conditions.js');
 const Replays = require('../data/replays.js');
 const baseline = require('../data/regression-baseline.json');
 
+// 실행: node src/run_experiments.cjs  → 검증 결과와 실험 CSV·JSON·WAV를 results/에 저장한다.
 const dir = path.join(__dirname, '../results');
 const checks = [];
+// 검증 한 건을 기록하고, 실패하면 즉시 오류로 멈춘다(통과한 항목만 checks.json에 남는다).
 function check(test, expected, actual, pass) {
   checks.push({ test, expected, actual, pass: Boolean(pass) });
   assert.ok(pass, test + ': ' + JSON.stringify(actual));
 }
 
+// 해석해 자체가 맞는지 두 가지로 확인한다.
+//   ① t = 0에서 초기 조건과 같아야 한다.
+//   ② 종단속도로 출발하면 속도가 변하지 않고 등속 직선 운동이어야 한다.
 function verifyExact() {
   const { wx, wy } = Conditions.comparisonWind;
   const { drag: c, mass: m, x, y, vx, vy } = Conditions;
@@ -44,9 +49,13 @@ function verifyExact() {
   );
 }
 
+// 단순 충돌 모델(physics.js)의 경계 상황을 일부러 만들어 검사한다.
+//   모서리 접촉 시점, 아주 빠른 공(1100 m/s)이 두께 2 cm 돌을 뚫지 않는지, 겹침 분리,
+//   느린 충돌 후 정지, 화면 이탈, 시간 제한, 바람길 경계에서 바람값이 맞는지.
 function verifyMotionFixtures() {
   const box = { id: 'test', x: 5, y: 1, w: 0.02, h: 2, material: 'stone' };
   const empty = { id: 0, wind: 0, target: { x: 25, y: 8, w: 1, h: 1 }, blocks: [] };
+  // 반지름 0.38만큼 넓힌 사각형의 왼쪽 면은 x = 3.62이므로, 이동량 10 중 0.362 지점에서 처음 닿아야 한다.
   const corner = P.sweep(0, 0, 10, 10, { x: 4, y: 4, w: 1, h: 1 });
   check('모서리 최초 접촉', '(4−0.38)/10', corner, Math.abs(corner.f - 0.362) < 1e-12);
   for (const method of Object.keys(P.methods)) {
@@ -77,6 +86,7 @@ function verifyMotionFixtures() {
     check(method + ' 충돌 후 정지', 'stopped', slow.status, slow.status === 'stopped');
     const out = P.simulate(empty, { vx: -23, vy: 0 }, [], integration);
     check(method + ' 화면 이탈', 'out', out.status, out.status === 'out');
+    // 위로 부는 바람 wy = g/(c/m)이면 종단속도가 0이 되어 공이 제자리에 떠 있으므로 시간 제한까지 간다.
     const balanced = { ...empty, zone: { x: 0, y: 0, w: 30, h: 30, wx: 0, wy: P.g / P.drag } };
     const timed = P.launch({ vx: 0, vy: 0 }, [], integration);
     timed.time = 9.999;
@@ -105,6 +115,8 @@ function verifyMotionFixtures() {
   );
 }
 
+// 저장된 입력(data/replays.js)을 적분법마다 100번씩 재생해 기록 전체가 매번 같은지(결정성) 확인한다.
+// 오일러는 이전 기준 커밋의 결과(regression-baseline.json)와도 비교해, 코드를 고친 뒤에도 결과가 유지되는지 본다.
 function verifyReplays() {
   return Object.keys(P.methods).flatMap((method) =>
     Replays.map((input, index) => {
@@ -153,6 +165,7 @@ function verifyReplays() {
   );
 }
 
+// 제너레이터를 끝까지 돌려 최종 결과와 탐색 횟수를 얻는다.
 function challengeResult(iterator) {
   let step = iterator.next();
   let checked = 1;
@@ -163,6 +176,8 @@ function challengeResult(iterator) {
   return { ...step.value, checked };
 }
 
+// 바람 도전(W1): 시드 8개 × 적분법 2개 = 16개 코드가 다시 만들어도 같은 조건·해답이 나오는지,
+// 해답 입력을 10번 재생해도 같은 성공 기록이 나오는지 확인한다. 후보가 모두 실패하는 경우의 대체 분기도 검사한다.
 function verifyChallenges() {
   const codes = [];
   for (const method of Object.keys(P.methods)) {
@@ -216,6 +231,7 @@ function verifyChallenges() {
   return codes;
 }
 
+// 같은 조준인데 오일러와 중점법의 성공 여부가 갈리는 입력을 찾는다(적분법 선택이 결과를 바꾸는 사례).
 function compareAimOutcomes() {
   const stage = Stages[0];
   for (let angle = 14; angle <= 50; angle++) {
@@ -231,6 +247,8 @@ function compareAimOutcomes() {
   return null;
 }
 
+// 저장한 WAV의 헤더를 바이트 단위로 읽어 형식이 맞는지 확인한다.
+// 발사음 길이 0.32초 × 44100 Hz = 14112 표본, 표본당 2바이트.
 function verifyPcm(wav) {
   check(
     'WAV 헤더·PCM',
@@ -247,6 +265,7 @@ function verifyPcm(wav) {
   );
 }
 
+// ---- 실행 순서: 검증 → 실험 A·B·바람 → 기준 커밋 비교 → 재생·도전·WAV 검증 → 결과 파일 저장 ----
 fs.mkdirSync(dir, { recursive: true });
 const runtime =
   process.version + ' / ' + os.platform() + ' ' + os.arch() + ' / ' + os.cpus()[0].model;

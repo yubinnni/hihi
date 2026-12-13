@@ -10,6 +10,7 @@ const D = require('./dash-timing.js');
 const Stages = require('../data/chaos-stages.js');
 const Replays = require('../data/chaos-replays.js');
 const E = require('./experiments.js');
+// 실행: node src/run_chaos_checks.cjs  → 강체 퍼즐 검증 결과와 돌진 실험 CSV를 results/에 저장한다.
 const output = path.join(__dirname, '..', 'results');
 const checks = {};
 const routes = [];
@@ -18,6 +19,9 @@ function collections(record) {
   return record.events.filter((event) => event.type === 'collect');
 }
 
+// 강체 엔진과 결합해도 3강 적분 결과가 그대로 유지되는지 확인한다.
+// 장애물이 없는 판에서 100틱 동안 chaos-world의 우사기 위치와 physics.js만으로 적분한 위치를 비교해
+// 차이가 10⁻⁸ m 미만이어야 한다(엔진이 중력·이동을 중복 계산하지 않는다는 근거).
 function verifyIntegrator(method) {
   const settings = P.settings(method);
   const stage = {
@@ -44,6 +48,8 @@ function verifyIntegrator(method) {
   return maxError;
 }
 
+// 6개 단계의 검증된 성공 경로를 각각 16번 재생해 요약(점수·물체 위치)이 매번 같은지 확인하고,
+// 점수가 규칙(꾸러미 100, 연쇄 +45, 남은 발 60)대로 계산됐는지 다시 계산해 비교한다.
 function verifyRoutes(method) {
   for (const stage of Stages) {
     for (const replay of Replays[stage.id]) {
@@ -74,6 +80,8 @@ function verifyRoutes(method) {
   }
 }
 
+// 1단계 대표 장면: 두 발을 일부러 낭비한 뒤 세 번째 발에서 받침 파괴 → 판자 기울어짐 →
+// 우사기가 멈춘 '뒤에' 돌 공이 꾸러미 A, B를 차례로 회수하는지 확인한다.
 function verifyChain() {
   const stage = Stages[0];
   const actions = [{ angle: -17, speed: 10 }, { angle: -17, speed: 10 }, ...Replays[1][0].actions];
@@ -108,6 +116,8 @@ function verifyChain() {
   };
 }
 
+// 단계별 장치 검사: 2단계 회수 순서와 떨어지는 상자, 3단계 돌진 조건(12틱 전 불가·한 번만),
+// 5단계 바람길이 없으면 실패하는지, 6단계 두 공략(공으로 회수 / 우사기로 직접 회수)의 차이.
 function verifyOtherMechanics() {
   const order = Replays[2].map((replay) =>
     W.simulate(Stages[1], replay.actions)
@@ -172,6 +182,7 @@ function verifyOtherMechanics() {
   };
 }
 
+// 도전 코드 하나를 끝까지 생성해 결과를 돌려준다.
 function challengeResult(code) {
   const iterator = C.generate(C.parse(code));
   let value = iterator.next();
@@ -179,6 +190,7 @@ function challengeResult(code) {
   return value.value;
 }
 
+// 바람 도전(W2): 코드 16개를 두 번씩 생성해 같은 조건이 나오는지, 그 조건에서 실제로 배달에 성공하는지 확인한다.
 function verifyChallenges() {
   const data = [];
   for (const method of Object.keys(P.methods)) {
@@ -201,6 +213,7 @@ function verifyChallenges() {
   return data;
 }
 
+// 추가 실험: 3단계에서 각도 10°를 고정하고 속도 8종 × 돌진(없음·12·40·70틱) 4종 = 32개 조건을 비교한다.
 function experiment() {
   const stage = Stages[2];
   const rows = [];
@@ -232,6 +245,8 @@ function experiment() {
   return rows;
 }
 
+// 돌진 타이밍 스윕 검증: 두 조준에서 12~90틱을 1틱씩 바꿨을 때 성공 구간이
+// 10°·20 m/s는 27~60틱, 11°·21 m/s는 49~57틱으로 나오는지 확인한다. 중점법은 28~60틱이어야 한다.
 function verifyDashTiming() {
   const stage = Stages[2];
   const cases = [
@@ -252,6 +267,7 @@ function verifyDashTiming() {
     for (const row of samples) {
       assert.equal(row.appliedTick, row.tick);
       assert.equal(row.gateBroken, row.tick <= end);
+      // 성공 구간 바로 앞 3틱은 꾸러미를 1개만 회수하는 경계 구간이다.
       const singleParcel = row.tick >= start - 3 && row.tick < start;
       const expectedRecovery = row.outcome === 'delivered' ? 2 : Number(singleParcel);
       assert.equal(row.recovered, expectedRecovery);
@@ -284,6 +300,7 @@ function verifyDashTiming() {
   return { rows, euler, midpoint, noSuccessCases: low.length };
 }
 
+// ---- 실행 순서: 적분 일치 → 경로 재생 → 연쇄·장치 → 도전 → 실험·스윕 → 결과 파일 저장 ----
 checks.integratorNoContactMaxPositionErrorM = Object.fromEntries(
   Object.keys(P.methods).map((method) => [method, verifyIntegrator(method)]),
 );

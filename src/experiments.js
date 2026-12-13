@@ -3,6 +3,10 @@ const Experiments = ((P, C) => {
   const initial = () => ({ x: C.x, y: C.y, vx: C.vx, vy: C.vy });
 
   // 일정 풍속 선형 ODE의 해석해다. 적분기의 계산을 호출하지 않는다.
+  // dv/dt = (0, -g) - k(v - w), k = c/m 의 해:
+  //   v(t) = v_종단 + (v0 - v_종단)·e^(-kt),   x(t) = x0 + v_종단·t + (v0 - v_종단)·(1 - e^(-kt))/k
+  //   종단속도 v_종단 = (wx, wy - g/k)   (저항이 중력·바람과 균형을 이루는 속도)
+  // 저항이 없으면(c = 0) 포물선 운동 식을 그대로 쓴다.
   function exact(start, t, wx, wy, c, m) {
     if (c === 0)
       return {
@@ -14,6 +18,7 @@ const Experiments = ((P, C) => {
     const k = c / m;
     const verticalTerminal = wy - P.g / k;
     const decay = Math.exp(-k * t);
+    // (1 - e^(-kt))/k. kt가 아주 작을 때 1 - e^(-kt)의 자릿수 손실을 막으려고 expm1을 쓴다.
     const integral = -Math.expm1(-k * t) / k;
     return {
       x: start.x + wx * t + (start.vx - wx) * integral,
@@ -23,6 +28,8 @@ const Experiments = ((P, C) => {
     };
   }
 
+  // 계산 시간 측정: 먼저 warmup만큼 돌려 JIT 최적화를 끝낸 뒤 trials번 재고 중앙값을 쓴다.
+  // checksum은 결과를 실제로 사용하게 만들어, 엔진이 계산을 생략하는 최적화를 막는다.
   function benchmark(advance, steps) {
     function repeat(count) {
       let checksum = 0;
@@ -53,6 +60,10 @@ const Experiments = ((P, C) => {
     };
   }
 
+  // 해석해 비교 실험.
+  //   실험 A: 저항·바람 없음, 오일러만 → 포물선 해석해와 비교
+  //   실험 B: 선형 저항 + 일정풍, 오일러와 중점법 → 위 exact()와 비교
+  // 계산 빈도(Hz)마다 매 시점의 위치 오차(거리)를 구하고 그중 최댓값을 기록한다.
   function* compare(experiment) {
     const isBaseline = experiment === 'A';
     const { wx, wy } = isBaseline ? { wx: 0, wy: 0 } : C.comparisonWind;
@@ -109,6 +120,7 @@ const Experiments = ((P, C) => {
     return { rows, summary };
   }
 
+  // 바람 세기별 비거리 실험: 같은 발사 조건에서 바람만 바꿔 착지 거리(y = 0 통과 지점)를 구한다.
   function runWind() {
     const dt = 1 / C.rateB;
     const rows = [];
@@ -139,12 +151,14 @@ const Experiments = ((P, C) => {
     return { rows, summary };
   }
 
+  // 측정한 계산 시간을 시행(trial)마다 한 줄씩 펼쳐 CSV로 저장하기 좋게 만든다.
   function timings(summary, environment) {
     return summary.flatMap(({ samplesMs, checksum, ...condition }) =>
       samplesMs.map((ms, index) => ({ ...condition, trial: index + 1, ms, environment })),
     );
   }
 
+  // 객체 배열을 CSV 문자열로 바꾼다. 쉼표·따옴표·줄바꿈이 든 값은 큰따옴표로 감싼다.
   function csv(rows) {
     const fields = Object.keys(rows[0]);
     const value = (x) =>

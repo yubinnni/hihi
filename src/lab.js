@@ -4,6 +4,7 @@
   const colors = ['#ae473d', '#326c6c', '#425b9a', '#4b4c46'];
   const host = $('experiments');
 
+  // 메모리의 데이터를 파일로 내려받게 한다(임시 URL을 만들어 링크를 누른 뒤 정리).
   function save(name, bytes, type) {
     const url = URL.createObjectURL(new Blob([bytes], { type }));
     const link = document.createElement('a');
@@ -13,6 +14,8 @@
     setTimeout(() => URL.revokeObjectURL(url), 1200);
   }
 
+  // 간단한 꺾은선 그래프를 캔버스에 그린다. 축 제목·눈금(5칸)·범례를 넣고,
+  // 해석해(exact) 계열은 점선으로 그려 수치해와 구분한다.
   function chart(parent, title, xlabel, ylabel, series) {
     const canvas = document.createElement('canvas');
     canvas.width = 630;
@@ -23,6 +26,7 @@
     const points = series.flatMap((item) => item.points);
     const maxX = Math.max(...points.map(([x]) => x));
     const maxY = Math.max(...points.map(([, y]) => y)) * 1.05 || 1;
+    // 데이터 값 → 그래프 영역 픽셀 (가로 78~606 px, 세로 53~226 px)
     const X = (x) => 78 + (x / maxX) * 528;
     const Y = (y) => 226 - (y / maxY) * 173;
 
@@ -67,6 +71,7 @@
 
   const row = (fields, tag) =>
     '<tr>' + fields.map((s) => '<' + tag + '>' + s + '</' + tag + '>').join('') + '</tr>';
+  // 실험 결과 카드: 요약 표와 'CSV 저장' 버튼을 만든다.
   function card(title, headers, rows, data, file) {
     const panel = document.createElement('section');
     panel.className = 'labCard';
@@ -86,6 +91,10 @@
     return panel;
   }
 
+  // 실험 결과를 화면에 정리한다.
+  //   A: 무저항 포물선에서 시간 간격(30·60·120 Hz)별 오차
+  //   B: 바람 + 공기저항에서 오일러와 중점법의 궤적·오차 (120 Hz)
+  //   참고: 바람 세기별 비거리
   function present(baseline, comparison, wind) {
     const label = (method) => (method === 'euler' ? '오일러' : '중점법');
     const digits = (value) =>
@@ -175,6 +184,7 @@
     );
   }
 
+  // '측정' 버튼: 조건 하나를 계산할 때마다 화면에 진행 상황을 보여주고(await로 잠깐 양보) 결과를 표시한다.
   $('measure').onclick = async () => {
     const button = $('measure');
     button.disabled = true;
@@ -211,6 +221,7 @@
     Sound.unlock();
     Sound.play('launch');
   };
+  // [1강 WAV] 발사음 표본을 WAV 파일로 저장한다.
   $('exportWav').onclick = () =>
     save('launch.wav', Sound.wave(Sound.samples('launch')), 'audio/wav');
 })();

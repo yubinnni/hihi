@@ -14,6 +14,8 @@ import wave
 
 from playwright.sync_api import Error, expect, sync_playwright
 
+# 실행: python src/verify_browser.py [--browser 크롬 경로] [--root 검사할 폴더] [--out 결과 폴더]
+# 실제 브라우저를 Playwright로 띄워 사람처럼 마우스·키보드로 조작하고, 결과를 browser_checks.json에 남긴다.
 parser = argparse.ArgumentParser()
 parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
 parser.add_argument("--out", type=Path)
@@ -25,16 +27,20 @@ out.mkdir(parents=True, exist_ok=True)
 evidence = []
 
 
+# 통과한 검사 한 건을 기록한다(실패하면 그 전에 assert나 expect에서 멈춘다).
 def check(label, **actual):
     evidence.append({"test": label, "pass": True, "actual": actual})
     print(label, flush=True)
 
 
+# file:// 접근이 막힌 환경에서 http://localhost/ 요청을 압축 해제 폴더의 실제 파일로 응답한다.
+# 폴더 밖 경로는 거부한다.
 def route_local(route):
     path = root / unquote(urlparse(route.request.url).path.lstrip("/"))
     route.fulfill(path=path) if path.is_file() and path.is_relative_to(root) else route.abort()
 
 
+# 브라우저에서 내려받은 CSV와 Node.js로 만든 CSV를 칸마다 비교해 최대 차이를 구한다(10⁻¹² 이하여야 통과).
 def csv_difference(expected, downloaded):
     with expected.open(newline="", encoding="utf-8") as left, downloaded.open(newline="", encoding="utf-8") as right:
         rows, actual = csv.DictReader(left), csv.DictReader(right)
@@ -50,6 +56,8 @@ def csv_difference(expected, downloaded):
         return worst
 
 
+# 원하는 각도·속도가 되도록 새총을 마우스로 당긴다(버튼은 누른 채로 둔다).
+# render.js의 카메라 변환을 같은 식으로 계산해, 게임 좌표를 화면 픽셀 좌표로 바꾼다.
 def aim(angle, speed):
     canvas = page.locator("#world")
     # 앱이 실제 포인터 조준에서 사용한 카메라를 읽어 독립적으로 화면 좌표를 계산한다.
@@ -67,6 +75,7 @@ def aim(angle, speed):
                     y + math.sin(math.radians(angle)) * pull, steps=8)
 
 
+# 조준한 뒤 화면에 표시된 조준값이 기대값과 같은지 확인하고 마우스를 놓아 발사한다.
 def shoot(angle, speed):
     aim(angle, speed)
     expected = f"{angle}° · {min(speed,23):.2f} m/s"
@@ -77,6 +86,7 @@ def shoot(angle, speed):
     page.mouse.up()
 
 
+# 결과 창에 '배달 완료!'가 뜨는지(필요하면 점수까지) 확인한다.
 def won(score=None):
     expect(page.locator("#result")).to_be_visible(timeout=22000)
     expect(page.locator("#resultTitle")).to_have_text("배달 완료!", timeout=18000)
@@ -84,6 +94,7 @@ def won(score=None):
         expect(page.locator("#score")).to_have_text(f"{score}점")
 
 
+# 배달 지도에서 단계를 골라 시작하고 카메라 준비가 끝날 때까지 기다린다.
 def start(stage):
     page.locator("[data-nav=map]").click()
     page.locator(".route").nth(stage - 1).click()
@@ -91,10 +102,13 @@ def start(stage):
     page.wait_for_function("Number(document.querySelector('#world').dataset.cameraScale)>0")
 
 
+# 한 발의 연쇄 반응이 끝나 다음 조작이 가능해질 때까지 기다린다.
 def after_shot():
     expect(page.locator("#demo")).to_be_enabled(timeout=14000)
 
 
+# ---- 검사 14건: 시작 화면 → 1~6단계 실제 플레이 → 조작 예외 → W2 도전 → 실험실 다운로드
+#      → 좁은 화면 레이아웃 → 3단계 돌진 분석·재도전 ----
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=args.browser)
     context = browser.new_context(viewport={"width": 1280, "height": 820}, accept_downloads=True)
@@ -106,6 +120,7 @@ with sync_playwright() as playwright:
         page.goto((root / "index.html").as_uri())
         expect(page.locator("#startBtn")).to_be_visible()
     except Error as exc:
+        # 일부 환경(클라우드 Chromium 등)은 file:// 열기를 막는다. 그때만 오프라인 로컬 출처로 대신 연다.
         if "ERR_BLOCKED_BY_ADMINISTRATOR" not in str(exc):
             raise
         file_error = "ERR_BLOCKED_BY_ADMINISTRATOR"
